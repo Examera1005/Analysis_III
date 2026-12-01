@@ -1,0 +1,447 @@
+\chapter{Week 11 -- Fourier Transform Properties, Plancherel's Identity, and Introduction to Differential Equations}
+
+% ==============================================================================
+\section{Further Properties of the Fourier Transform}
+% ==============================================================================
+
+Recall the convention used throughout this course for the Fourier transform of an integrable function $f \in L^1(\R)$:
+\[
+    \mathscr{F}(f)(\alpha) = \hat{f}(\alpha) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i\alpha x} \dx, \qquad \alpha \in \R,
+\]
+along with its inverse transform:
+\[
+    \mathscr{F}^{-1}(\hat{f})(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{f}(\alpha) e^{i\alpha x} \,\dd\alpha, \qquad x \in \R.
+\]
+
+\subsection{Convolution Theorem (Completion)}
+
+For two functions $f, g \in L^1(\R)$, their convolution is defined by
+\[
+    (f * g)(x) = \int_{-\infty}^{\infty} f(x - t) g(t) \dt.
+\]
+Taking the Fourier transform of $f * g$ and applying Fubini's theorem to interchange the order of integration yields:
+\begin{align*}
+    \mathscr{F}(f * g)(\alpha) 
+    &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(x - t) g(t) \dt \right) e^{-i\alpha x} \dx \\
+    &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(x - t) e^{-i\alpha x} \dx \right) g(t) \dt.
+\end{align*}
+Performing the change of variables $y = x - t$ (so that $x = y + t$ and $\dy = \dx$), we separate the exponential into $e^{-i\alpha(y+t)} = e^{-i\alpha y} e^{-i\alpha t}$:
+\begin{align*}
+    \mathscr{F}(f * g)(\alpha)
+    &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(y) e^{-i\alpha(y+t)} \dy \right) g(t) \dt \\
+    &= \sqrt{2\pi} \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(y) e^{-i\alpha y} \dy \right) \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} g(t) e^{-i\alpha t} \dt \right) \\
+    &= \sqrt{2\pi} \, \hat{f}(\alpha) \hat{g}(\alpha).
+\end{align*}
+
+\subsection{Fourier Transform of a Derivative}
+
+\begin{proposition}{Fourier Transform of Derivatives}{ft-derivative}
+Let $f \in C^1(\R)$ be such that $\int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty$ and $\int_{-\infty}^{\infty} \abs{f'(x)} \dx < \infty$. Then, for all $\alpha \in \R$,
+\[
+    \mathscr{F}(f')(\alpha) = i\alpha \mathscr{F}(f)(\alpha) = i\alpha \hat{f}(\alpha).
+\]
+More generally, if $f \in C^n(\R)$ and $\int_{-\infty}^{\infty} \abs{f^{(k)}(x)} \dx < \infty$ for all $k = 0, 1, 2, \dots, n$, then
+\[
+    \mathscr{F}\big(f^{(n)}\big)(\alpha) = (i\alpha)^n \mathscr{F}(f)(\alpha) = (i\alpha)^n \hat{f}(\alpha).
+\]
+\end{proposition}
+
+\begin{demonstration}
+By definition of the Fourier transform and integration by parts with $u = e^{-i\alpha x}$ (so $\dd u = -i\alpha e^{-i\alpha x} \dx$) and $\dd v = f'(x) \dx$ (so $v = f(x)$):
+\begin{align*}
+    \mathscr{F}(f')(\alpha) 
+    &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f'(x) e^{-i\alpha x} \dx \\
+    &= \frac{1}{\sqrt{2\pi}} \left( \Big[ e^{-i\alpha x} f(x) \Big]_{x = -\infty}^{x = \infty} - \int_{-\infty}^{\infty} f(x) (-i\alpha) e^{-i\alpha x} \dx \right).
+\end{align*}
+Since $f \in C^1(\R)$ and both $f$ and $f'$ are integrable on $\R$, $f(x)$ admits limits as $x \to \pm\infty$ (via $f(x) = f(0) + \int_0^x f'(t)\dt$), and because $\int_{-\infty}^\infty \abs{f(x)}\dx < \infty$, those limits must be zero. Hence,
+\[
+    \lim_{x \to \pm\infty} \abs{e^{-i\alpha x} f(x)} = \lim_{x \to \pm\infty} \abs{f(x)} = 0.
+\]
+The boundary term vanishes, leaving
+\[
+    \mathscr{F}(f')(\alpha) = i\alpha \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i\alpha x} \dx = i\alpha \hat{f}(\alpha).
+\]
+The general formula for $f^{(n)}$ follows immediately by induction on $n$.
+\end{demonstration}
+
+\begin{exemple}[Application to a Linear Constant-Coefficient ODE]
+Consider the third-order ordinary differential equation on $\R$:
+\[
+    u''' + 3u'' + 5u' + u = f.
+\]
+Assuming $u$ and $f$ satisfy the required regularity and integrability conditions, we apply the Fourier transform to both sides:
+\[
+    \mathscr{F}(u''' + 3u'' + 5u' + u)(\alpha) = \mathscr{F}(f)(\alpha), \qquad \forall \alpha \in \R.
+\]
+Using linearity and Proposition~\ref{prop:ft-derivative}, this becomes an algebraic equation in frequency space:
+\[
+    \big((i\alpha)^3 + 3(i\alpha)^2 + 5(i\alpha) + 1\big) \hat{u}(\alpha) = \hat{f}(\alpha).
+\]
+Notice that $(i\alpha)^3 + 3(i\alpha)^2 + 5i\alpha + 1 = (1 - 3\alpha^2) + i(5\alpha - \alpha^3)$, whose real and imaginary parts never vanish simultaneously (if $1 - 3\alpha^2 = 0$, then $\alpha^2 = \frac{1}{3}$, so $5\alpha - \alpha^3 = \alpha\big(5 - \frac{1}{3}\big) \neq 0$). Thus the denominator is strictly non-zero for all $\alpha \in \R$, and we can solve explicitly for $\hat{u}(\alpha)$:
+\[
+    \hat{u}(\alpha) = \frac{\hat{f}(\alpha)}{(i\alpha)^3 + 3(i\alpha)^2 + 5i\alpha + 1}.
+\]
+Applying the inverse Fourier transform yields the formal solution:
+\[
+    u(x) = \mathscr{F}^{-1}(\hat{u})(x) = \mathscr{F}^{-1}\!\left(\alpha \mapsto \frac{\hat{f}(\alpha)}{(i\alpha)^3 + 3(i\alpha)^2 + 5i\alpha + 1}\right)(x).
+\]
+\end{exemple}
+
+\subsection{Scaling and Modulation Property}
+
+\begin{proposition}{Scaling and Frequency Shift}{ft-scaling-shift}
+Let $f \in L^1(\R)$, and let $r, s \in \R$ with $r \neq 0$. Define $g(x) = e^{-isx} f(rx)$. Then
+\[
+    \mathscr{F}(g)(\alpha) = \hat{g}(\alpha) = \frac{1}{\abs{r}} \mathscr{F}(f)\!\left(\frac{\alpha + s}{r}\right) = \frac{1}{\abs{r}} \hat{f}\!\left(\frac{\alpha + s}{r}\right).
+\]
+\end{proposition}
+
+\begin{demonstration}
+By definition,
+\[
+    \hat{g}(\alpha) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(rx) e^{-isx} e^{-i\alpha x} \dx = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(rx) e^{-i(\alpha + s)x} \dx.
+\]
+Perform the change of variables $y = rx$, so $\dy = r \dx$. Note that if $r > 0$, the integration limits remain $-\infty$ to $\infty$ and $\dx = \frac{1}{r}\dy = \frac{1}{\abs{r}}\dy$; if $r < 0$, the limits invert from $\infty$ to $-\infty$, introducing a minus sign that combines with $\frac{1}{r}$ to give $\frac{1}{\abs{r}}$. In both cases:
+\[
+    \hat{g}(\alpha) = \frac{1}{\abs{r}} \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(y) e^{-i\left(\frac{\alpha + s}{r}\right)y} \dy = \frac{1}{\abs{r}} \hat{f}\!\left(\frac{\alpha + s}{r}\right). \qedhere
+\]
+\end{demonstration}
+
+\subsection{Plancherel's Identity}
+
+Recall that for any complex number $z = a + bi$ ($a, b \in \R$), its modulus (absolute value) is $\abs{a + bi} = \sqrt{a^2 + b^2}$ and its complex conjugate is $\overline{z} = a - bi$, satisfying $z\overline{z} = \abs{z}^2$.
+
+\begin{theoreme}{Plancherel's Identity}{plancherel}
+Let $f : \R \to \R$ (or $\C$) be a piecewise continuous function such that
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty \quad \text{and} \quad \int_{-\infty}^{\infty} \abs{f(x)}^2 \dx < \infty,
+\]
+i.e., $f \in L^1(\R) \cap L^2(\R)$. Then $\hat{f} \in L^2(\R)$ and
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)}^2 \dx = \int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)}^2 \,\dd\alpha.
+\]
+\end{theoreme}
+
+\begin{demonstration}
+We establish a more general identity (Parseval's relation): if $f, g : \R \to \R$ both satisfy the hypotheses of the theorem, then
+\begin{equation}\label{eq:parseval}
+    \int_{-\infty}^{\infty} f(x) \overline{g(x)} \dx = \int_{-\infty}^{\infty} \hat{f}(\alpha) \overline{\hat{g}(\alpha)} \,\dd\alpha.
+\end{equation}
+Setting $f = g$ in \eqref{eq:parseval} immediately recovers Plancherel's identity:
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)}^2 \dx = \int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)}^2 \,\dd\alpha.
+\]
+To prove \eqref{eq:parseval}, recall that by the Fourier inversion theorem,
+\[
+    g(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{g}(\alpha) e^{i\alpha x} \,\dd\alpha
+\]
+for all $x \in \R$ away from the discontinuities of $g$ (which form at most a finite set on any bounded interval $[a, b]$, and therefore have measure zero). Taking complex conjugates gives
+\[
+    \overline{g(x)} = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \overline{\hat{g}(\alpha)} e^{-i\alpha x} \,\dd\alpha.
+\]
+Substituting this representation into the left-hand side of \eqref{eq:parseval} and interchanging the order of integration via Fubini's theorem yields:
+\begin{align*}
+    \int_{-\infty}^{\infty} f(x) \overline{g(x)} \dx 
+    &= \int_{-\infty}^{\infty} f(x) \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \overline{\hat{g}(\alpha)} e^{-i\alpha x} \,\dd\alpha \right) \dx \\
+    &= \int_{-\infty}^{\infty} \overline{\hat{g}(\alpha)} \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i\alpha x} \dx \right) \dd\alpha \\
+    &= \int_{-\infty}^{\infty} \hat{f}(\alpha) \overline{\hat{g}(\alpha)} \,\dd\alpha. \qedhere
+\end{align*}
+\end{demonstration}
+
+\subsection{Fourier Sine and Cosine Transforms}
+
+\begin{proposition}{Parity and the Fourier Transform}{ft-parity}
+Let $f : \R \to \R$ be a piecewise continuous function with $\int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty$.
+\begin{itemize}
+    \item If $f$ is \textbf{even} (that is, $f(-x) = f(x)$ for all $x \in \R$), then $\hat{f}$ is real-valued and even, given by the \emph{Fourier cosine transform}:
+    \[
+        \hat{f}(\alpha) = \sqrt{\frac{2}{\pi}} \int_{0}^{\infty} f(x) \cos(\alpha x) \dx.
+    \]
+    \item If $f$ is \textbf{odd} (that is, $f(-x) = -f(x)$ for all $x \in \R$), then $\hat{f}$ is purely imaginary and odd, given by the \emph{Fourier sine transform}:
+    \[
+        \hat{f}(\alpha) = -i \sqrt{\frac{2}{\pi}} \int_{0}^{\infty} f(x) \sin(\alpha x) \dx.
+    \]
+\end{itemize}
+\end{proposition}
+
+\begin{demonstration}
+Expanding $e^{-i\alpha x} = \cos(\alpha x) - i\sin(\alpha x)$ in the definition of $\hat{f}(\alpha)$ gives
+\[
+    \hat{f}(\alpha) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x)\cos(\alpha x) \dx - \frac{i}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x)\sin(\alpha x) \dx.
+\]
+If $f$ is even, $f(x)\cos(\alpha x)$ is even while $f(x)\sin(\alpha x)$ is odd, so the sine integral vanishes and the cosine integral doubles over $[0, \infty)$, yielding $\frac{2}{\sqrt{2\pi}} = \sqrt{\frac{2}{\pi}}$. If $f$ is odd, $f(x)\cos(\alpha x)$ is odd (vanishing) while $f(x)\sin(\alpha x)$ is even (doubling over $[0, \infty)$).
+\end{demonstration}
+
+\begin{remarque}[Fourier Inversion for Even and Odd Functions]
+If $f$ is also continuous with $\int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)} \,\dd\alpha < \infty$, then the Fourier inversion formula simplifies analogously:
+\begin{align*}
+    f(x) &= \sqrt{\frac{2}{\pi}} \int_{0}^{\infty} \hat{f}(\alpha) \cos(\alpha x) \,\dd\alpha, \qquad \text{if } f \text{ is even}, \\
+    f(x) &= i \sqrt{\frac{2}{\pi}} \int_{0}^{\infty} \hat{f}(\alpha) \sin(\alpha x) \,\dd\alpha, \qquad \text{if } f \text{ is odd}.
+\end{align*}
+\end{remarque}
+
+% ==============================================================================
+\section{Reference Table of Fourier Transforms and Integro-Differential Example}
+% ==============================================================================
+
+\subsection{Standard Fourier Transform Table}
+
+The table below compiles standard Fourier transform pairs $f(y) \longleftrightarrow \mathscr{F}(f)(\alpha) = \hat{f}(\alpha)$ used in problem solving:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.85}
+\begin{tabular}{@{} c l l @{}}
+\toprule
+\textbf{\#} & \textbf{Function $f(y)$} & \textbf{Fourier Transform $\mathscr{F}(f)(\alpha) = \hat{f}(\alpha)$} \\
+\midrule
+1 & $f(y) = \begin{cases} 1 & \text{if } \abs{y} < \abs{b} \\ 0 & \text{else} \end{cases}$ & $\hat{f}(\alpha) = \sqrt{\dfrac{2}{\pi}} \dfrac{\sin(\abs{b}\alpha)}{\alpha}$ \\[6pt]
+2 & $f(y) = \begin{cases} 1 & \text{if } b < y < c \\ 0 & \text{else} \end{cases}$ & $\hat{f}(\alpha) = \dfrac{e^{-ib\alpha} - e^{-ic\alpha}}{i\alpha\sqrt{2\pi}}$ \\[6pt]
+3 & $f(y) = \begin{cases} e^{-\omega y} & \text{if } y > 0 \\ 0 & \text{else} \end{cases} \quad (\omega > 0)$ & $\hat{f}(\alpha) = \dfrac{1}{\sqrt{2\pi}} \dfrac{1}{\omega + i\alpha}$ \\[6pt]
+4 & $f(y) = \begin{cases} e^{-\omega y} & \text{if } b < y < c \\ 0 & \text{else} \end{cases}$ & $\hat{f}(\alpha) = \dfrac{1}{\sqrt{2\pi}} \dfrac{e^{-(\omega + i\alpha)b} - e^{-(\omega + i\alpha)c}}{\omega + i\alpha}$ \\[6pt]
+5 & $f(y) = \begin{cases} e^{-i\omega y} & \text{if } b < y < c \\ 0 & \text{else} \end{cases}$ & $\hat{f}(\alpha) = \dfrac{1}{i\sqrt{2\pi}} \dfrac{e^{-i(\omega + \alpha)b} - e^{-i(\omega + \alpha)c}}{\omega + \alpha}$ \\[6pt]
+6 & $f(y) = \dfrac{1}{y^2 + \omega^2} \quad (\omega \neq 0)$ & $\hat{f}(\alpha) = \sqrt{\dfrac{\pi}{2}} \dfrac{e^{-\abs{\omega\alpha}}}{\abs{\omega}}$ \\[6pt]
+7 & $f(y) = \dfrac{e^{-\abs{\omega y}}}{\abs{\omega}} \quad (\omega \neq 0)$ & $\hat{f}(\alpha) = \sqrt{\dfrac{2}{\pi}} \dfrac{1}{\omega^2 + \alpha^2}$ \\[6pt]
+8 & $f(y) = e^{-\omega^2 y^2} \quad (\omega \neq 0)$ & $\hat{f}(\alpha) = \dfrac{1}{\sqrt{2}\abs{\omega}} e^{-\frac{\alpha^2}{4\omega^2}}$ \\[6pt]
+9 & $f(y) = y e^{-\omega^2 y^2} \quad (\omega \neq 0)$ & $\hat{f}(\alpha) = \dfrac{-i\alpha}{2\sqrt{2}\abs{\omega}^3} e^{-\frac{\alpha^2}{4\omega^2}}$ \\[6pt]
+10 & $f(y) = \dfrac{4y^2}{(\omega^2 + y^2)^2} \quad (\omega \neq 0)$ & $\hat{f}(\alpha) = \sqrt{2\pi}\left(\dfrac{1}{\abs{\omega}} - \abs{\alpha}\right) e^{-\abs{\omega\alpha}}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Solving an Integro-Differential Equation via Convolution}
+
+\begin{exemple}[Integro-Differential Equation]
+Find a solution $u : \R \to \R$ of the integro-differential equation
+\[
+    3u(x) + \int_{-\infty}^{\infty} \big(u''(t) - u(t)\big) f(x - t) \dt = g(x), \qquad \forall x \in \R,
+\]
+where $f(x) = e^{-\abs{x}}$ and $g(x) = x e^{-x^2}$.
+\end{exemple}
+
+\begin{demonstration}[Solution]
+Recognize the integral term as the convolution $(u'' - u) * f$. Thus, the equation can be written compactly as
+\[
+    3u + (u'' - u) * f = g.
+\]
+Applying the Fourier transform to both sides and using the linearity, convolution, and derivative properties yields:
+\begin{align*}
+    \mathscr{F}\big(3u + (u'' - u) * f\big)(\alpha) &= \mathscr{F}(g)(\alpha) \\
+    3\mathscr{F}(u)(\alpha) + \sqrt{2\pi} \, \mathscr{F}(u'' - u)(\alpha) \cdot \mathscr{F}(f)(\alpha) &= \mathscr{F}(g)(\alpha) \\
+    3\hat{u}(\alpha) + \sqrt{2\pi} \big((i\alpha)^2 \hat{u}(\alpha) - \hat{u}(\alpha)\big) \hat{f}(\alpha) &= \hat{g}(\alpha).
+\end{align*}
+Since $(i\alpha)^2 = -\alpha^2$, we factor out $\hat{u}(\alpha)$:
+\[
+    \hat{u}(\alpha) \Big( 3 - \sqrt{2\pi} (\alpha^2 + 1) \hat{f}(\alpha) \Big) = \hat{g}(\alpha).
+\]
+From the Fourier transform table (Entries \#7 and \#9 with $\omega = 1$), we obtain:
+\[
+    f(x) = e^{-\abs{x}} \implies \hat{f}(\alpha) = \sqrt{\frac{2}{\pi}} \frac{1}{\alpha^2 + 1}, \qquad\qquad
+    g(x) = x e^{-x^2} \implies \hat{g}(\alpha) = -\frac{i\alpha}{2\sqrt{2}} e^{-\frac{\alpha^2}{4}}.
+\]
+Substituting $\hat{f}(\alpha)$ back into the algebraic equation, the factors $\sqrt{2\pi} \cdot \sqrt{\frac{2}{\pi}} = 2$ and $(\alpha^2 + 1)$ simplify cleanly:
+\begin{align*}
+    \hat{u}(\alpha) \left( 3 - \sqrt{2\pi} (\alpha^2 + 1) \sqrt{\frac{2}{\pi}} \frac{1}{\alpha^2 + 1} \right) &= \hat{g}(\alpha) \\
+    \hat{u}(\alpha) (3 - 2) &= \hat{g}(\alpha) \\
+    \hat{u}(\alpha) &= \hat{g}(\alpha), \qquad \forall \alpha \in \R.
+\end{align*}
+Taking the inverse Fourier transform of both sides gives
+\[
+    u(x) = \mathscr{F}^{-1}(\hat{u})(x) = \mathscr{F}^{-1}(\hat{g})(x) = g(x) = x e^{-x^2}, \qquad \forall x \in \R.
+\]
+Since $g(x) = x e^{-x^2}$ is smooth ($C^\infty(\R)$) and rapidly decaying (so $g, g', g'' \in L^1(\R)$), all Fourier transform operations are rigorously justified, and $u(x) = x e^{-x^2}$ is indeed a solution.
+\end{demonstration}
+
+% ==============================================================================
+\section{Applications of Fourier Analysis to ODEs and PDEs}
+% ==============================================================================
+
+\subsection{General Framework: Ordinary vs. Partial Differential Equations}
+
+\begin{definition}{System of Ordinary Differential Equations (ODEs)}{ode-system}
+A system of $N$ \textbf{ordinary differential equations (ODEs)} of order $m$ consists of an open interval $(a, b) \subseteq \R$ and a function
+\[
+    F : (a, b) \times \underbrace{\R^N \times \dots \times \R^N}_{m + 1 \text{ times}} \longrightarrow \R^N.
+\]
+A \textbf{solution} of the system is an $m$-times differentiable function $u : (a, b) \to \R^N$ such that
+\[
+    F\big(t, u(t), u'(t), u''(t), \dots, u^{(m)}(t)\big) = 0, \qquad \forall t \in (a, b).
+\]
+\end{definition}
+
+When the unknown function depends on two or more independent variables (such as space $x$ and time $t$) and the equation involves partial derivatives, it is called a \textbf{partial differential equation (PDE)}.
+
+\begin{exemple}[Prototypical ODE and PDE]
+\begin{itemize}
+    \item \textbf{Second-Order Linear ODE:} Find $u : \R \to \R$ satisfying
+    \[
+        a_2 u''(t) + a_1 u'(t) + a_0 u(t) = f(t), \qquad \forall t \in \R,
+    \]
+    for given constants $a_0, a_1, a_2 \in \R$ and a given forcing function $f : \R \to \R$.
+    \item \textbf{One-Dimensional Heat Equation (PDE):} Find $u : \R^2 \to \R$ satisfying
+    \[
+        \pdv{u}{t}(x, t) = \pdv[2]{u}{x}(x, t), \qquad \forall (x, t) \in \R^2.
+    \]
+\end{itemize}
+\end{exemple}
+
+\subsection{Ordinary Differential Equations on $\R^+ = \{t \in \R : t > 0\}$}
+
+\subsubsection{The Cauchy (Initial Value) Problem}
+
+\begin{definition}{Cauchy Problem for a Second-Order Linear ODE}{cauchy-problem}
+Find a twice-differentiable function $u : \R^+ \to \R$ (continuous up to $t = 0$) satisfying
+\[
+    \begin{cases}
+        a_2 u''(t) + a_1 u'(t) + a_0 u(t) = f(t), & \forall t > 0, \\
+        u(0) = u_0, \quad u'(0) = u_1 & \text{(initial conditions)},
+    \end{cases}
+\]
+where $a_0, a_1, a_2, u_0, u_1 \in \R$ with $a_2 \neq 0$, and $f : \R^+ \to \R$ (with appropriate regularity) are given.
+\end{definition}
+
+\begin{exemple}[Physical and Biological Cauchy Problems]
+\begin{enumerate}
+    \item \textbf{Damped Harmonic Oscillator:} Consider a mass $m > 0$ attached to a spring with stiffness $k > 0$ and a viscous damper with damping coefficient $c \ge 0$, subjected to an external force $f(t)$. Let $x(t)$ denote the displacement of the mass from its equilibrium position at time $t$. By Newton's second law ($m x'' = -k x - c x' + f(t)$), the motion is governed by the initial value problem:
+    \[
+        \begin{cases}
+            m x''(t) + c x'(t) + k x(t) = f(t), & \forall t > 0, \\
+            x(0) = x_0, \quad x'(0) = x_1.
+        \end{cases}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[scale=1.0, >=Stealth]
+        % Ceiling / Fixed support
+        \fill[pattern=north east lines, pattern color=paletteDark!60] (-1.2, 0) rectangle (1.6, 0.25);
+        \draw[thick, paletteDark] (-1.2, 0) -- (1.6, 0);
+
+        % Spring (left)
+        \draw[thick, defCyan!85!black] (-0.55, 0) -- (-0.55, -0.35);
+        \draw[thick, defCyan!85!black] (-0.55, -0.35)
+            -- (-0.75, -0.48) -- (-0.35, -0.68)
+            -- (-0.75, -0.88) -- (-0.35, -1.08)
+            -- (-0.75, -1.28) -- (-0.35, -1.48)
+            -- (-0.55, -1.61);
+        \draw[thick, defCyan!85!black] (-0.55, -1.61) -- (-0.55, -2.0);
+        \node[left, defCyan!85!black, font=\small] at (-0.8, -1.0) {spring $k$};
+
+        % Damper (right)
+        \draw[thick, rkSlate!85!black] (0.55, 0) -- (0.55, -0.7);
+        \draw[thick, rkSlate!85!black] (0.35, -0.7) -- (0.75, -0.7); % Piston head
+        \draw[thick, rkSlate!85!black] (0.28, -0.55) -- (0.28, -1.35) -- (0.82, -1.35) -- (0.82, -0.55); % Cylinder
+        \draw[thick, rkSlate!85!black] (0.55, -1.35) -- (0.55, -2.0);
+        \node[right, rkSlate!85!black, font=\small] at (0.88, -1.0) {damper $c$};
+
+        % Mass block
+        \fill[thmGold!15!white] (-0.95, -2.0) rectangle (0.95, -2.85);
+        \draw[thick, thmGold!85!black] (-0.95, -2.0) rectangle (0.95, -2.85);
+        \node[paletteDark, font=\bfseries] at (0, -2.425) {$m$};
+
+        % Displacement x(t)
+        \draw[dashed, paletteDark!60] (0.95, -2.425) -- (2.1, -2.425);
+        \draw[->, thick, paletteDark] (1.85, -2.425) -- (1.85, -3.25) node[right, font=\small] {$x(t)$ (displacement)};
+
+        % External force f(t)
+        \draw[->, very thick, paletteRed] (0, -2.85) -- (0, -3.65) node[below, font=\small] {external force $f(t)$};
+    \end{tikzpicture}
+    \end{center}
+
+    \item \textbf{Simple Population Model (Malthusian Growth/Decay):} Let $P(t)$ denote the population at time $t \ge 0$, with birth rate $B > 0$ and death rate $D > 0$. The rate of change of the population satisfies
+    \[
+        \begin{cases}
+            P'(t) = (B - D) P(t), & \forall t > 0, \\
+            P(0) = P_0.
+        \end{cases}
+    \]
+    Separating variables or multiplying by the integrating factor $e^{-(B-D)t}$ gives the unique explicit solution:
+    \[
+        P(t) = P_0 e^{(B - D)t}, \qquad \forall t \ge 0.
+    \]
+    Depending on the relative magnitude of birth and death rates, the population exhibits exponential growth ($B > D$), equilibrium ($B = D$), or exponential decay ($B < D$):
+    \begin{center}
+    \begin{tikzpicture}[scale=0.95, >=Stealth]
+        % Left plot: B > D (Exponential growth)
+        \begin{scope}[shift={(0,0)}]
+            \draw[->, thick, paletteDark] (0, 0) -- (3.8, 0) node[below right, font=\small] {$t$};
+            \draw[->, thick, paletteDark] (0, 0) -- (0, 2.8) node[above left, font=\small] {$P(t)$};
+            \fill[thmGold!90!black] (0, 0.8) circle (2pt) node[left, paletteDark, font=\small] {$P_0$};
+            \draw[very thick, exForest!85!black, domain=0:2.7, samples=50] plot (\x, {0.8*exp(0.42*\x)});
+            \node[paletteDark, font=\small\bfseries] at (1.9, -0.55) {$B > D$ (Growth)};
+        \end{scope}
+
+        % Middle plot: B = D (Constant population)
+        \begin{scope}[shift={(5.0,0)}]
+            \draw[->, thick, paletteDark] (0, 0) -- (3.8, 0) node[below right, font=\small] {$t$};
+            \draw[->, thick, paletteDark] (0, 0) -- (0, 2.8) node[above left, font=\small] {$P(t)$};
+            \fill[thmGold!90!black] (0, 1.3) circle (2pt) node[left, paletteDark, font=\small] {$P_0$};
+            \draw[very thick, defCyan!85!black] (0, 1.3) -- (3.4, 1.3);
+            \node[paletteDark, font=\small\bfseries] at (1.9, -0.55) {$B = D$ (Equilibrium)};
+        \end{scope}
+
+        % Right plot: B < D (Exponential decay)
+        \begin{scope}[shift={(10.0,0)}]
+            \draw[->, thick, paletteDark] (0, 0) -- (3.8, 0) node[below right, font=\small] {$t$};
+            \draw[->, thick, paletteDark] (0, 0) -- (0, 2.8) node[above left, font=\small] {$P(t)$};
+            \fill[thmGold!90!black] (0, 2.0) circle (2pt) node[left, paletteDark, font=\small] {$P_0$};
+            \draw[very thick, thmGold!90!black, domain=0:3.4, samples=50] plot (\x, {2.0*exp(-0.75*\x)});
+            \node[paletteDark, font=\small\bfseries] at (1.9, -0.55) {$B < D$ (Decay)};
+        \end{scope}
+    \end{tikzpicture}
+    \end{center}
+\end{enumerate}
+\end{exemple}
+
+\subsubsection{The Sturm--Liouville Eigenvalue Problem}
+
+\begin{definition}{Sturm--Liouville Problem on $[0, L]$}{sturm-liouville}
+Let $L > 0$. Find a function $u : [0, L] \to \R$ and scalar values $\lambda \in \R$ satisfying
+\[
+    \begin{cases}
+        u''(t) + \lambda u(t) = 0, & \forall t \in (0, L), \\
+        u(0) = u(L) = 0 & \text{(homogeneous Dirichlet boundary conditions)}.
+    \end{cases}
+\]
+\end{definition}
+
+Note that $u(t) = 0$ for all $t \in [0, L]$ is always a solution, called the \textbf{trivial solution}. The central question is: \emph{For which values of $\lambda \in \R$ (called eigenvalues) can we find a non-trivial solution (an eigenfunction)?}
+
+We analyze the problem by splitting into cases according to the sign of $\lambda \in \R$:
+
+\begin{itemize}
+    \item \textbf{Case 1: $\lambda = 0$.} \\
+    The boundary value problem reduces to
+    \[
+        \begin{cases}
+            u''(t) = 0, & \forall t \in (0, L), \\
+            u(0) = u(L) = 0.
+        \end{cases}
+    \]
+    Integrating twice gives:
+    \[
+        u'(t) = u_1 \implies u(t) = u_1 t + u_0, \qquad u_0, u_1 \in \R.
+    \]
+    Applying the boundary conditions:
+    \begin{align*}
+        0 &= u(0) = u_1 \cdot 0 + u_0 \implies u_0 = 0, \\
+        0 &= u(L) = u_1 L + u_0 = u_1 L \implies u_1 = 0 \quad (\text{since } L > 0).
+    \end{align*}
+    Hence $u(t) = 0$ for all $t \in [0, L]$. Thus $\lambda = 0$ yields \textbf{only the trivial solution}.
+
+    \item \textbf{Case 2: $\lambda < 0$.} \\
+    We seek solutions to $u''(t) + \lambda u(t) = 0$ of the exponential form $u(t) = e^{a t}$ for $a \in \C$. Substituting into the differential equation gives the characteristic equation:
+    \[
+        a^2 e^{a t} + \lambda e^{a t} = 0 \iff (a^2 + \lambda) e^{a t} = 0.
+    \]
+    Since $e^{a t} \neq 0$, we obtain
+    \[
+        a^2 = -\lambda > 0 \implies a = \pm \sqrt{-\lambda} \in \R.
+    \]
+    This yields two linearly independent real exponential solutions:
+    \[
+        u_+(t) = e^{\sqrt{-\lambda}\, t} \quad \text{and} \quad u_-(t) = e^{-\sqrt{-\lambda}\, t}.
+    \]
+    By linearity, the general solution of the ODE is any linear combination
+    \[
+        u(t) = A e^{\sqrt{-\lambda}\, t} + B e^{-\sqrt{-\lambda}\, t}, \qquad A, B \in \R.
+    \]
+    \emph{(To be continued in the next lecture: imposing $u(0) = u(L) = 0$ will show $A = B = 0$, leaving Case 3: $\lambda > 0$ as the sole source of non-trivial eigenfunctions.)}
+\end{itemize}

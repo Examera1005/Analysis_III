@@ -1,0 +1,566 @@
+\chapter{Week 10 --- Fourier Half-Range Series and the Fourier Transform}
+
+% ==============================================================================
+\section{Other Types of Fourier Series}
+% ==============================================================================
+
+When a function is defined only on a finite interval $[0, L]$ rather than on a symmetric interval $[-L, L]$, we can still represent it via trigonometric series by constructing appropriate periodic extensions to $\R$.
+
+\subsection{Fourier Cosine Series}
+
+\begin{theoreme}{Fourier Cosine Series}{fourier_cosine}
+Let $f : [0, L] \to \R$ be a continuous function which is piecewise $C^1$. Then the series
+\[
+    F_c f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n \cos\left(\frac{\pi n}{L} x\right),
+\]
+where the coefficients are given by
+\[
+    a_n = \frac{2}{L} \int_0^L f(x) \cos\left(\frac{\pi n}{L} x\right) \dx \qquad \text{for } n \ge 0,
+\]
+is called the \emph{Fourier cosine series} of $f$, and it converges pointwise to $f$ on the entire interval:
+\[
+    F_c f(x) = f(x) \qquad \forall x \in [0, L].
+\]
+\end{theoreme}
+
+\begin{demonstration}
+We construct an auxiliary function $g : \R \to \R$ in two steps:
+\begin{enumerate}
+    \item Extend $f$ as an \emph{even} function onto the symmetric interval $[-L, L)$ by setting $g(x) = f(x)$ for $x \in [0, L]$ and $g(x) = f(-x)$ for $x \in [-L, 0)$. Equivalently, on $[0, 2L]$, we reflect $f$ across $x = L$ via $g(2L - y) = f(y)$ for $y \in [0, L]$.
+    \item Extend the resulting function to all of $\R$ by $2L$-periodicity.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Axes
+    \draw[->, thick, paletteDark] (-4.2,0) -- (6.8,0) node[right] {$x$};
+    \draw[->, thick, paletteDark] (0,-0.4) -- (0,2.8) node[above] {$g(x)$};
+    
+    % Original f(x) on [0, L]
+    \draw[very thick, defCyan!85!black] plot[domain=0:2.5, samples=50] (\x, {0.6 + 1.4*sin(deg(0.9*\x)) + 0.25*\x});
+    \node[defCyan!85!black, above] at (1.3, 2.25) {$f(x)$};
+    
+    % Even reflection on [-L, 0]
+    \draw[very thick, thmGold!90!black, dashed] plot[domain=-2.5:0, samples=50] (\x, {0.6 + 1.4*sin(deg(-0.9*\x)) - 0.25*\x});
+    \node[thmGold!90!black, above] at (-1.3, 2.25) {$f(-x)$};
+    
+    % Periodic continuation on [L, 2L]
+    \draw[very thick, thmGold!90!black, dashed] plot[domain=2.5:5.0, samples=50] (\x, {0.6 + 1.4*sin(deg(0.9*(5.0-\x))) + 0.25*(5.0-\x)});
+    \node[thmGold!90!black, above right] at (3.7, 2.1) {$g(2L-y) = f(y)$};
+    
+    % Next period snippet on [-3.8, -2.5] and [5.0, 6.2]
+    \draw[thick, rkSlate!60, dotted] plot[domain=-3.8:-2.5, samples=25] (\x, {0.6 + 1.4*sin(deg(0.9*(\x+5.0))) + 0.25*(\x+5.0)});
+    \draw[thick, rkSlate!60, dotted] plot[domain=5.0:6.2, samples=25] (\x, {0.6 + 1.4*sin(deg(0.9*(\x-5.0))) + 0.25*(\x-5.0)});
+
+    % Ticks and labels
+    \draw[thick] (-2.5, 0.08) -- (-2.5, -0.08) node[below] {$-L$};
+    \draw[thick] (2.5, 0.08) -- (2.5, -0.08) node[below] {$L$};
+    \draw[thick] (5.0, 0.08) -- (5.0, -0.08) node[below] {$2L$};
+    
+    % Sample point y and 2L - y
+    \fill[paletteRed] (0.9, 0) circle (2pt) node[below] {$y$};
+    \draw[dashed, paletteRed] (0.9, 0) -- (0.9, {0.6 + 1.4*sin(deg(0.9*0.9)) + 0.25*0.9});
+    \fill[paletteRed] (4.1, 0) circle (2pt) node[below] {$2L-y$};
+    \draw[dashed, paletteRed] (4.1, 0) -- (4.1, {0.6 + 1.4*sin(deg(0.9*0.9)) + 0.25*0.9});
+\end{tikzpicture}
+\end{center}
+
+By construction, $g : \R \to \R$ is $2L$-periodic, even, continuous on $\R$ (note that at $x = 0$ and $x = \pm L$, the left- and right-hand limits agree without requiring $f(0)=0$ or $f(L)=0$), and piecewise $C^1$. Therefore, by Dirichlet's Theorem, $g$ equals its standard Fourier series everywhere on $\R$:
+\[
+    g(x) = F g(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos\left(\frac{2\pi n}{2L} x\right) + b_n \sin\left(\frac{2\pi n}{2L} x\right) \right] = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n \cos\left(\frac{\pi n}{L} x\right),
+\]
+where $b_n = 0$ for all $n \ge 1$ because $g$ is even and $\sin\left(\frac{\pi n}{L}x\right)$ is odd.
+
+Computing the cosine coefficients over the period $[0, 2L]$ and splitting the integral at $x = L$, we obtain:
+\begin{align*}
+    a_n &= \frac{2}{2L} \int_0^{2L} g(x) \cos\left(\frac{2\pi n}{2L} x\right) \dx \\
+        &= \frac{1}{L} \int_0^L g(x) \cos\left(\frac{\pi n}{L} x\right) \dx + \frac{1}{L} \int_L^{2L} g(x) \cos\left(\frac{\pi n}{L} x\right) \dx.
+\end{align*}
+In the second integral, perform the substitution $x = 2L - y$ (so $\dx = -\dy$; as $x$ runs from $L$ to $2L$, $y$ runs from $L$ to $0$). Using $g(2L - y) = f(y)$ and the periodicity and evenness of cosine,
+\[
+    \cos\left(\frac{\pi n}{L}(2L - y)\right) = \cos\left(2\pi n - \frac{\pi n}{L}y\right) = \cos\left(-\frac{\pi n}{L}y\right) = \cos\left(\frac{\pi n}{L}y\right),
+\]
+we find:
+\begin{align*}
+    a_n &= \frac{1}{L} \int_0^L f(x) \cos\left(\frac{\pi n}{L} x\right) \dx - \frac{1}{L} \int_L^0 f(y) \cos\left(\frac{\pi n}{L} y\right) \dy \\
+        &= \frac{1}{L} \int_0^L f(x) \cos\left(\frac{\pi n}{L} x\right) \dx + \frac{1}{L} \int_0^L f(y) \cos\left(\frac{\pi n}{L} y\right) \dy \\
+        &= \frac{2}{L} \int_0^L f(x) \cos\left(\frac{\pi n}{L} x\right) \dx.
+\end{align*}
+Restricting $g(x) = F g(x)$ to $x \in [0, L]$ yields $f(x) = F_c f(x)$.
+\end{demonstration}
+
+\subsection{Fourier Sine Series}
+
+\begin{theoreme}{Fourier Sine Series}{fourier_sine}
+Let $f : [0, L] \to \R$ be a continuous function which is piecewise $C^1$ and satisfies the boundary conditions $f(0) = f(L) = 0$. Then the series
+\[
+    F_s f(x) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{\pi n}{L} x\right),
+\]
+where the coefficients are given by
+\[
+    b_n = \frac{2}{L} \int_0^L f(x) \sin\left(\frac{\pi n}{L} x\right) \dx \qquad \text{for } n \ge 1,
+\]
+is called the \emph{Fourier sine series} of $f$, and it converges pointwise to $f$ on the entire interval:
+\[
+    F_s f(x) = f(x) \qquad \forall x \in [0, L].
+\]
+\end{theoreme}
+
+\begin{demonstration}
+Extend $f$ to a function $g : \R \to \R$ which is $2L$-periodic and \emph{odd} by setting $g(x) = f(x)$ on $[0, L]$, $g(x) = -f(-x)$ on $[-L, 0)$, and extending periodically with period $2L$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Axes
+    \draw[->, thick, paletteDark] (-4.5,0) -- (5.8,0) node[right] {$x$};
+    \draw[->, thick, paletteDark] (0,-2.2) -- (0,2.3) node[above] {$g(x)$};
+    
+    % Original f(x) on [0, L] with f(0)=f(L)=0
+    \draw[very thick, defCyan!85!black] plot[domain=0:2.5, samples=50] (\x, {1.7*sin(deg(pi*\x/2.5))});
+    \node[defCyan!85!black, above] at (1.25, 1.75) {$f(x)$};
+    
+    % Odd reflection on [-L, 0]
+    \draw[very thick, propViolet!85!black, dashed] plot[domain=-2.5:0, samples=50] (\x, {1.7*sin(deg(pi*\x/2.5))});
+    \node[propViolet!85!black, below] at (-1.25, -1.75) {$-f(-x)$};
+    
+    % Periodic continuation on [L, 2L] and [-3.8, -2.5]
+    \draw[thick, rkSlate!60, dotted] plot[domain=2.5:5.0, samples=50] (\x, {1.7*sin(deg(pi*\x/2.5))});
+    \draw[thick, rkSlate!60, dotted] plot[domain=-3.8:-2.5, samples=30] (\x, {1.7*sin(deg(pi*\x/2.5))});
+    
+    % Ticks and labels
+    \draw[thick] (-2.5, 0.08) -- (-2.5, -0.08) node[below] {$-L$};
+    \draw[thick] (2.5, 0.08) -- (2.5, -0.08) node[below] {$L$};
+    \draw[thick] (5.0, 0.08) -- (5.0, -0.08) node[below] {$2L$};
+    
+    % Zero endpoints
+    \fill[paletteDark] (0,0) circle (2pt);
+    \fill[paletteDark] (2.5,0) circle (2pt);
+    \fill[paletteDark] (-2.5,0) circle (2pt);
+\end{tikzpicture}
+\end{center}
+
+Because $f(0) = f(L) = 0$, the odd extension introduces no jump discontinuities at $x = 0$ or $x = \pm L$. Consequently, $g$ is continuous on $\R$, piecewise $C^1$, $2L$-periodic, and odd. By Dirichlet's Theorem,
+\[
+    g(x) = F g(x) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{2\pi n}{2L} x\right) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{\pi n}{L} x\right),
+\]
+where $a_n = 0$ for all $n \ge 0$ by oddness of $g$. Computing $b_n$ via the same symmetry argument as in the cosine case yields:
+\[
+    b_n = \frac{2}{2L} \int_0^{2L} g(x) \sin\left(\frac{2\pi n}{2L} x\right) \dx = \frac{1}{L} \int_{-L}^L g(x) \sin\left(\frac{\pi n}{L} x\right) \dx = \frac{2}{L} \int_0^L f(x) \sin\left(\frac{\pi n}{L} x\right) \dx.
+\]
+Evaluating at $x \in [0, L]$ gives $F_s f(x) = f(x)$.
+\end{demonstration}
+
+\begin{remarque}[Endpoint Behavior When $f(0) \neq 0$ or $f(L) \neq 0$]
+If $f$ is continuous and piecewise $C^1$ on $[0, L]$ without vanishing at the endpoints, its odd $2L$-periodic extension $g$ has jump discontinuities at $x = kL$ ($k \in \Z$) with average value $0$. In that case, $F_s f(x) = f(x)$ still holds for all interior points $x \in (0, L)$, while $F_s f(0) = F_s f(L) = 0$.
+\end{remarque}
+
+% ==============================================================================
+\section{Introduction to the Fourier Transform}
+% ==============================================================================
+
+\subsection{Motivation}
+
+Fourier series allow us to decompose a \emph{periodic} function into a discrete sum (or infinite series) of complex exponentials $e^{i \frac{2\pi n}{T} x}$. The \emph{Fourier transform} generalizes this idea, allowing us to perform an analogous frequency decomposition for \emph{non-periodic} functions defined on the entire real line $\R$ by replacing the discrete sum over frequencies with a continuous integral.
+
+\subsection{Heuristic Derivation ($T \to \infty$ Limit)}
+
+Let $T > 2$ and consider a $T$-periodic rectangular pulse $f_T : \R \to \R$ defined on one period $\left[-\frac{T}{2}, \frac{T}{2}\right)$ by
+\[
+    f_T(x) = \begin{cases}
+        0, & \text{if } x \in \left[-\frac{T}{2}, -1\right), \\
+        1, & \text{if } x \in [-1, 1], \\
+        0, & \text{if } x \in \left(1, \frac{T}{2}\right).
+    \end{cases}
+\]
+As $T \to \infty$, the periodic copies move off to $\pm\infty$, and $f_T(x)$ converges pointwise to the non-periodic boxcar function $f : \R \to \R$:
+\[
+    \lim_{T \to \infty} f_T(x) = f(x) = \begin{cases}
+        1, & \text{if } x \in [-1, 1], \\
+        0, & \text{if } x \notin [-1, 1].
+    \end{cases}
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Left plot: Periodic f_T(x)
+    \begin{scope}[shift={(-4.3,0)}]
+        \draw[->, thick, paletteDark] (-3.6,0) -- (3.6,0) node[right] {$x$};
+        \draw[->, thick, paletteDark] (0,-0.3) -- (0,2.0) node[above] {$f_T(x)$};
+        
+        % Main pulse [-1, 1]
+        \draw[very thick, defCyan!85!black] (-2.2, 0) -- (-0.7, 0) -- (-0.7, 1.3) -- (0.7, 1.3) -- (0.7, 0) -- (2.2, 0);
+        % Neighboring periodic pulses
+        \draw[thick, rkSlate!70, dashed] (-3.4, 1.3) -- (-2.9, 1.3) -- (-2.9, 0) -- (-2.2, 0);
+        \draw[thick, rkSlate!70, dashed] (2.2, 0) -- (2.9, 0) -- (2.9, 1.3) -- (3.4, 1.3);
+        
+        \node[left] at (0, 1.3) {$1$};
+        \draw[thick] (-0.7, 0.07) -- (-0.7, -0.07) node[below] {$-1$};
+        \draw[thick] (0.7, 0.07) -- (0.7, -0.07) node[below] {$1$};
+        \draw[thick] (-2.2, 0.07) -- (-2.2, -0.07) node[below] {$-\frac{T}{2}$};
+        \draw[thick] (2.2, 0.07) -- (2.2, -0.07) node[below] {$\frac{T}{2}$};
+    \end{scope}
+
+    % Limit arrow
+    \draw[->, very thick, thmGold!90!black] (-0.3, 0.7) -- (0.9, 0.7) node[midway, above] {$T \to \infty$};
+
+    % Right plot: Non-periodic limit f(x)
+    \begin{scope}[shift={(4.4,0)}]
+        \draw[->, thick, paletteDark] (-3.0,0) -- (3.2,0) node[right] {$x$};
+        \draw[->, thick, paletteDark] (0,-0.3) -- (0,2.0) node[above] {$f(x)$};
+        
+        \draw[very thick, defCyan!85!black] (-2.8, 0) -- (-0.7, 0) -- (-0.7, 1.3) -- (0.7, 1.3) -- (0.7, 0) -- (2.8, 0);
+        
+        \node[left] at (0, 1.3) {$1$};
+        \draw[thick] (-0.7, 0.07) -- (-0.7, -0.07) node[below] {$-1$};
+        \draw[thick] (0.7, 0.07) -- (0.7, -0.07) node[below] {$1$};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+For any $y \neq \pm 1$, the complex Fourier series representation of $f_T$ is
+\[
+    F f_T(y) = \sum_{n=-\infty}^{\infty} c_n e^{i \frac{2\pi n}{T} y},
+\]
+where the complex Fourier coefficients are
+\[
+    c_n = \frac{1}{T} \int_0^T f_T(x) e^{-i \frac{2\pi n}{T} x} \dx = \frac{1}{T} \int_{-T/2}^{T/2} f_T(x) e^{-i \frac{2\pi n}{T} x} \dx.
+\]
+Substituting $c_n$ back into the series and interchanging the sum and integral heuristically gives:
+\begin{align*}
+    F f_T(y) &= \sum_{n=-\infty}^{\infty} \left[ \frac{1}{T} \int_{-T/2}^{T/2} f_T(x) e^{-i \frac{2\pi n}{T} x} \dx \right] e^{i \frac{2\pi n}{T} y} \\
+             &= \frac{1}{2\pi} \int_{-T/2}^{T/2} f_T(x) \left[ \frac{2\pi}{T} \sum_{n=-\infty}^{\infty} e^{-i \frac{2\pi n}{T}(x - y)} \right] \dx.
+\end{align*}
+Define the discrete frequency grid $\alpha_n = \frac{2\pi n}{T}$ for $n \in \Z$, with uniform grid spacing
+\[
+    \Delta \alpha = \alpha_n - \alpha_{n-1} = \frac{2\pi n}{T} - \frac{2\pi(n-1)}{T} = \frac{2\pi}{T}.
+\]
+Setting $g(\alpha) = e^{-i \alpha (x - y)}$, the bracketed expression is a Riemann sum over $\R$:
+\[
+    \Delta \alpha \sum_{n=-\infty}^{\infty} e^{-i \alpha_n (x - y)} = \sum_{n=-\infty}^{\infty} (\alpha_n - \alpha_{n-1}) g(\alpha_n).
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9, >=Stealth]
+    \draw[->, thick, paletteDark] (-3.2,0) -- (4.2,0) node[right] {$\alpha$};
+    \draw[->, thick, paletteDark] (0,-0.3) -- (0,2.5) node[above] {$g(\alpha)$};
+    
+    % Smooth curve g(alpha)
+    \draw[very thick, defCyan!85!black] plot[domain=-2.8:3.6, samples=80] (\x, {0.4 + 1.5*exp(-0.22*(\x-0.4)^2)});
+    
+    % Riemann rectangles
+    \foreach \k in {-2, -1, 0, 1, 2, 3} {
+        \pgfmathsetmacro{\xleft}{\k*0.8 - 0.4}
+        \pgfmathsetmacro{\xright}{\k*0.8 + 0.4}
+        \pgfmathsetmacro{\h}{0.4 + 1.5*exp(-0.22*(\xright-0.4)^2)}
+        \draw[fill=thmGold!25, draw=thmGold!85!black, thick] (\xleft, 0) rectangle (\xright, \h);
+    }
+    
+    % Labels for alpha_{n-1}, alpha_n, alpha_{n+1}
+    \node[below] at (0.4, 0) {$\alpha_{n-1}$};
+    \node[below] at (1.2, 0) {$\alpha_n$};
+    \node[below] at (2.0, 0) {$\alpha_{n+1}$};
+    
+    % Brace for Delta alpha
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, paletteRed] (0.4, -0.55) -- (1.2, -0.55) node[midway, below=4pt] {$\Delta\alpha$};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, thick, paletteRed] (1.2, -0.55) -- (2.0, -0.55) node[midway, below=4pt] {$\Delta\alpha$};
+\end{tikzpicture}
+\end{center}
+
+As $T \to \infty$, we have $\Delta\alpha = \frac{2\pi}{T} \to 0$, so the Riemann sum approximates the improper integral:
+\[
+    \sum_{n=-\infty}^{\infty} (\alpha_n - \alpha_{n-1}) g(\alpha_n) \approx \int_{-\infty}^{\infty} g(\alpha) \,\dd\alpha = \int_{-\infty}^{\infty} e^{-i \alpha (x - y)} \,\dd\alpha.
+\]
+Substituting this approximation into $F f_T(y)$ and passing formally to the limit $T \to \infty$ (where $f_T(y) \to f(y)$), we obtain:
+\begin{align*}
+    f(y) &\approx \frac{1}{2\pi} \int_{-\infty}^{\infty} f(x) \left[ \int_{-\infty}^{\infty} e^{-i \alpha (x - y)} \,\dd\alpha \right] \dx \\
+         &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \underbrace{\left[ \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i \alpha x} \dx \right]}_{\hat{f}(\alpha) \text{ or } \mathscr{F}(f)(\alpha)} e^{i \alpha y} \,\dd\alpha \\
+         &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{f}(\alpha) e^{i \alpha y} \,\dd\alpha.
+\end{align*}
+This motivates the symmetric definitions of the Fourier transform and its inverse.
+
+% ==============================================================================
+\section{Fourier Transform of a Function}
+% ==============================================================================
+
+\subsection{Definitions and Fourier Inversion Theorem}
+
+\begin{definition}{Fourier Transform and Inverse Fourier Transform}{fourier_transform}
+Let $f : \R \to \R$ (or $\R \to \C$) be a piecewise continuous function such that
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty \qquad \bigl(\text{denoted } f \in L^1(\R)\bigr).
+\]
+\begin{enumerate}
+    \item The \emph{Fourier transform} of $f$, denoted $\mathscr{F}(f)$ or $\hat{f}$, is the function $\hat{f} : \R \to \C$ defined by
+    \[
+        \hat{f}(\alpha) = \mathscr{F}(f)(\alpha) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i \alpha x} \dx, \qquad \alpha \in \R.
+    \]
+    \item The \emph{inverse Fourier transform} of $f$, denoted $\mathscr{F}^{-1}(f)$, is the function $\mathscr{F}^{-1}(f) : \R \to \C$ defined by
+    \[
+        \mathscr{F}^{-1}(f)(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(\alpha) e^{i \alpha x} \,\dd\alpha, \qquad x \in \R.
+    \]
+\end{enumerate}
+\end{definition}
+
+\begin{theoreme}{Fourier Inversion Theorem}{fourier_inversion}
+Let $f : \R \to \R$ be a continuous function such that both $f$ and its Fourier transform $\hat{f}$ are integrable on $\R$:
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty \qquad \text{and} \qquad \int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)} \,\dd\alpha < \infty.
+\]
+Then the inverse Fourier transform recovers $f$ pointwise everywhere on $\R$:
+\[
+    \mathscr{F}^{-1}(\mathscr{F}(f))(x) = f(x) \qquad \forall x \in \R.
+\]
+In other words, $\mathscr{F}^{-1}(\hat{f}) = f$, explicitly written as
+\[
+    f(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{f}(\alpha) e^{i \alpha x} \,\dd\alpha.
+\]
+\end{theoreme}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, node distance=3.2cm]
+    \node[draw=paletteDark, rounded corners=2pt, fill=defCyan!8, inner sep=6pt] (f1) {$f(x)$};
+    \node[draw=paletteDark, rounded corners=2pt, fill=thmGold!10, inner sep=6pt, right of=f1] (fhat) {$\hat{f}(\alpha)$};
+    \node[draw=paletteDark, rounded corners=2pt, fill=defCyan!8, inner sep=6pt, right of=fhat] (f2) {$f(x)$};
+    
+    \draw[->, very thick, defCyan!85!black] (f1) -- node[above] {$\mathscr{F}$} (fhat);
+    \draw[->, very thick, thmGold!90!black] (fhat) -- node[above] {$\mathscr{F}^{-1}$} (f2);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Worked Examples}
+
+\begin{exemple}[Two-Sided Exponential Decay]
+Compute the Fourier transform of $f : \R \to \R$ given by
+\[
+    f(x) = e^{-\abs{x}} \qquad \forall x \in \R,
+\]
+and apply the Fourier Inversion Theorem to evaluate improper integrals.
+
+\medskip
+\noindent\textbf{Step 1: Verify integrability ($f \in L^1(\R)$).}
+Clearly $f \in C^0(\R)$ (with a corner at $x = 0$), and splitting the integral at $x = 0$ with the substitution $y = -x$ on $(-\infty, 0]$ gives:
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx = \int_{-\infty}^{\infty} e^{-\abs{x}} \dx = \int_{-\infty}^{0} e^{x} \dx + \int_{0}^{\infty} e^{-x} \dx = 2 \int_{0}^{\infty} e^{-x} \dx = \Bigl[-2 e^{-x}\Bigr]_{x=0}^{\infty} = 2 < \infty.
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Left: f(x) = e^{-|x|}
+    \begin{scope}[shift={(-4.3,0)}]
+        \draw[->, thick, paletteDark] (-3.2,0) -- (3.2,0) node[right] {$x$};
+        \draw[->, thick, paletteDark] (0,-0.3) -- (0,2.2) node[above] {$f(x)$};
+        
+        \draw[very thick, thmGold!90!black] plot[domain=-3.0:0, samples=50] (\x, {1.7*exp(\x)});
+        \draw[very thick, thmGold!90!black] plot[domain=0:3.0, samples=50] (\x, {1.7*exp(-\x)});
+        \fill[thmGold!90!black] (0, 1.7) circle (2.2pt);
+        
+        \node[above left, thmGold!85!black] at (-1.1, 0.75) {$e^{x}$};
+        \node[above right, thmGold!85!black] at (1.1, 0.75) {$e^{-x}$};
+        \node[left] at (0, 1.7) {$1$};
+    \end{scope}
+
+    % Right: f_hat(alpha) = sqrt(2/pi) / (1 + alpha^2)
+    \begin{scope}[shift={(4.3,0)}]
+        \draw[->, thick, paletteDark] (-3.4,0) -- (3.4,0) node[right] {$\alpha$};
+        \draw[->, thick, paletteDark] (0,-0.3) -- (0,2.2) node[above] {$\hat{f}(\alpha)$};
+        
+        \draw[very thick, defCyan!85!black] plot[domain=-3.2:3.2, samples=80] (\x, {1.6/(1 + \x*\x)});
+        \fill[defCyan!85!black] (0, 1.6) circle (2.2pt);
+        
+        \node[above right, defCyan!85!black] at (0.1, 1.55) {$\sqrt{\frac{2}{\pi}}$};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\medskip
+\noindent\textbf{Step 2: Compute $\hat{f}(\alpha)$.}
+By definition,
+\begin{align*}
+    \hat{f}(\alpha) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} e^{-\abs{x}} e^{-i \alpha x} \dx \\
+                    &= \frac{1}{\sqrt{2\pi}} \left[ \int_{-\infty}^{0} e^{x(1 - i\alpha)} \dx + \int_{0}^{\infty} e^{-x(1 + i\alpha)} \dx \right] \\
+                    &= \frac{1}{\sqrt{2\pi}} \left[ \left. \frac{e^{x(1 - i\alpha)}}{1 - i\alpha} \right|_{x=-\infty}^{0} + \left. \frac{e^{-x(1 + i\alpha)}}{-(1 + i\alpha)} \right|_{x=0}^{\infty} \right].
+\end{align*}
+Since $\abs{e^{x(1-i\alpha)}} = e^x \to 0$ as $x \to -\infty$ and $\abs{e^{-x(1+i\alpha)}} = e^{-x} \to 0$ as $x \to +\infty$, the boundary terms at $\pm\infty$ vanish, yielding:
+\[
+    \hat{f}(\alpha) = \frac{1}{\sqrt{2\pi}} \left[ \frac{1}{1 - i\alpha} + \frac{1}{1 + i\alpha} \right] = \frac{1}{\sqrt{2\pi}} \cdot \frac{(1 + i\alpha) + (1 - i\alpha)}{1 + \alpha^2} = \sqrt{\frac{2}{\pi}} \frac{1}{1 + \alpha^2}.
+\]
+
+\medskip
+\noindent\textbf{Step 3: Apply the Fourier Inversion Theorem.}
+We first verify that $\hat{f} \in L^1(\R)$. Recalling that $\arctan'(\alpha) = \frac{1}{1 + \alpha^2}$ and $\lim_{\alpha \to \pm\infty} \arctan(\alpha) = \pm\frac{\pi}{2}$:
+\[
+    \int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)} \,\dd\alpha = \sqrt{\frac{2}{\pi}} \int_{-\infty}^{\infty} \frac{1}{1 + \alpha^2} \,\dd\alpha = \sqrt{\frac{2}{\pi}} \Bigl[ \arctan(\alpha) \Bigr]_{-\infty}^{\infty} = \sqrt{\frac{2}{\pi}} \left(\frac{\pi}{2} - \left(-\frac{\pi}{2}\right)\right) = \sqrt{2\pi} < \infty.
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth]
+    \draw[->, thick, paletteDark] (-3.2,0) -- (3.2,0) node[right] {$\alpha$};
+    \draw[->, thick, paletteDark] (0,-1.8) -- (0,1.9) node[above] {$\arctan(\alpha)$};
+    
+    % Asymptotes at +- pi/2
+    \draw[dashed, paletteRed] (-3.0, 1.35) -- (3.0, 1.35) node[right] {$\frac{\pi}{2}$};
+    \draw[dashed, paletteRed] (-3.0, -1.35) -- (3.0, -1.35) node[right] {$-\frac{\pi}{2}$};
+    
+    % arctan(alpha) curve
+    \draw[very thick, propViolet!85!black] plot[domain=-3.0:3.0, samples=80] (\x, {0.86*atan(\x)*pi/180});
+\end{tikzpicture}
+\end{center}
+
+Since $f$ is continuous and both $f, \hat{f} \in L^1(\R)$, the Fourier Inversion Theorem yields:
+\[
+    e^{-\abs{x}} = f(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{f}(\alpha) e^{i \alpha x} \,\dd\alpha = \frac{1}{\pi} \int_{-\infty}^{\infty} \frac{e^{i \alpha x}}{1 + \alpha^2} \,\dd\alpha \qquad \forall x \in \R.
+\]
+Evaluating at specific values of $x$ produces classical integral identities:
+\begin{itemize}
+    \item Setting $x = 0$:
+    \[
+        1 = \frac{1}{\pi} \int_{-\infty}^{\infty} \frac{1}{1 + \alpha^2} \,\dd\alpha \implies \int_{-\infty}^{\infty} \frac{1}{1 + \alpha^2} \,\dd\alpha = \pi.
+    \]
+    \item Setting $x = 1$:
+    \[
+        \frac{1}{e} = \frac{1}{\pi} \int_{-\infty}^{\infty} \frac{e^{i\alpha}}{1 + \alpha^2} \,\dd\alpha = \frac{1}{\pi} \int_{-\infty}^{\infty} \frac{\cos(\alpha) + i\sin(\alpha)}{1 + \alpha^2} \,\dd\alpha.
+    \]
+    Since $\frac{\sin(\alpha)}{1 + \alpha^2}$ is an odd integrable function on $\R$, its integral over $(-\infty, \infty)$ vanishes. Comparing real parts gives:
+    \[
+        \int_{-\infty}^{\infty} \frac{\cos(\alpha)}{1 + \alpha^2} \,\dd\alpha = \frac{\pi}{e}.
+    \]
+\end{itemize}
+\end{exemple}
+
+\begin{exemple}[Rectangular Pulse / Indicator Function on {$[-1, 1]$}]
+Compute the Fourier transform of $f : \R \to \R$ given by
+\[
+    f(x) = \begin{cases}
+        1, & \text{if } x \in [-1, 1], \\
+        0, & \text{if } x \notin [-1, 1].
+    \end{cases}
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth]
+    % Left: Boxcar f(x)
+    \begin{scope}[shift={(-4.3,0)}]
+        \draw[->, thick, paletteDark] (-2.8,0) -- (2.8,0) node[right] {$x$};
+        \draw[->, thick, paletteDark] (0,-0.4) -- (0,2.0) node[above] {$f(x)$};
+        
+        \draw[very thick, defCyan!85!black] (-2.5, 0) -- (-0.9, 0) -- (-0.9, 1.4) -- (0.9, 1.4) -- (0.9, 0) -- (2.5, 0);
+        \node[left] at (0, 1.4) {$1$};
+        \draw[thick] (-0.9, 0.07) -- (-0.9, -0.07) node[below] {$-1$};
+        \draw[thick] (0.9, 0.07) -- (0.9, -0.07) node[below] {$1$};
+    \end{scope}
+
+    % Right: Sinc function f_hat(alpha)
+    \begin{scope}[shift={(4.3,0)}]
+        \draw[->, thick, paletteDark] (-3.5,0) -- (3.5,0) node[right] {$\alpha$};
+        \draw[->, thick, paletteDark] (0,-0.6) -- (0,2.0) node[above] {$\hat{f}(\alpha)$};
+        
+        % Plot sqrt(2/pi) * sin(pi*x)/(pi*x) scaled horizontally by pi
+        \draw[very thick, exForest!85!black] plot[domain=-3.3:-0.05, samples=80] (\x, {1.5*sin(deg(pi*\x))/(pi*\x)});
+        \draw[very thick, exForest!85!black] plot[domain=0.05:3.3, samples=80] (\x, {1.5*sin(deg(pi*\x))/(pi*\x)});
+        \fill[exForest!85!black] (0, 1.5) circle (2.2pt);
+        
+        \node[above right, exForest!85!black] at (0.05, 1.45) {$\sqrt{\frac{2}{\pi}}$};
+        \node[below] at (1.0, -0.05) {$\pi$};
+        \node[below] at (-1.0, -0.05) {$-\pi$};
+        \node[below] at (2.0, -0.05) {$2\pi$};
+        \node[below] at (-2.0, -0.05) {$-2\pi$};
+    \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\medskip
+\noindent\textbf{Computation.}
+First, $f$ is piecewise continuous and integrable since
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx = \int_{-1}^{1} 1 \dx = 2 < \infty.
+\]
+For $\alpha \neq 0$, we compute:
+\begin{align*}
+    \hat{f}(\alpha) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i \alpha x} \dx = \frac{1}{\sqrt{2\pi}} \int_{-1}^{1} e^{-i \alpha x} \dx \\
+                    &= \frac{1}{\sqrt{2\pi}} \left[ \frac{e^{-i \alpha x}}{-i\alpha} \right]_{x=-1}^{1} = -\frac{1}{\sqrt{2\pi}\,\alpha} \left[ \frac{e^{-i\alpha} - e^{i\alpha}}{i} \right] \\
+                    &= \sqrt{\frac{2}{\pi}} \frac{1}{\alpha} \left[ \frac{e^{i\alpha} - e^{-i\alpha}}{2i} \right] = \sqrt{\frac{2}{\pi}} \frac{\sin(\alpha)}{\alpha}.
+\end{align*}
+At $\alpha = 0$, direct integration gives $\hat{f}(0) = \frac{1}{\sqrt{2\pi}} \int_{-1}^{1} 1 \dx = \sqrt{\frac{2}{\pi}}$, which matches the continuous extension $\lim_{\alpha \to 0} \sqrt{\frac{2}{\pi}} \frac{\sin(\alpha)}{\alpha} = \sqrt{\frac{2}{\pi}}$.
+\end{exemple}
+
+% ==============================================================================
+\section{Properties of the Fourier Transform}
+% ==============================================================================
+
+Throughout this section, let $f, g : \R \to \R$ (or $\R \to \C$) be piecewise continuous functions in $L^1(\R)$, i.e.,
+\[
+    \int_{-\infty}^{\infty} \abs{f(x)} \dx < \infty \qquad \text{and} \qquad \int_{-\infty}^{\infty} \abs{g(x)} \dx < \infty,
+\]
+with Fourier transforms $\mathscr{F}(f) = \hat{f}$ and $\mathscr{F}(g) = \hat{g}$.
+
+\subsection{Continuity, Decay at Infinity, and Linearity}
+
+\begin{proposition}{Continuity, Riemann--Lebesgue Lemma, and Linearity}{ft_basic_props}
+Let $f, g \in L^1(\R)$ be piecewise continuous. Then:
+\begin{enumerate}
+    \item \textbf{Continuity and Decay:} $\hat{f} : \R \to \C$ is continuous on $\R$ and vanishes at infinity:
+    \[
+        \lim_{\alpha \to \infty} \hat{f}(\alpha) = \lim_{\alpha \to -\infty} \hat{f}(\alpha) = 0.
+    \]
+    \item \textbf{Linearity:} For all scalars $a, b \in \R$ (or $\C$),
+    \[
+        \mathscr{F}(a f + b g) = a\,\mathscr{F}(f) + b\,\mathscr{F}(g) = a\hat{f} + b\hat{g}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}[Proof of Linearity]
+For any $\alpha \in \R$ and $a, b \in \C$, by the linearity of the integral:
+\begin{align*}
+    \mathscr{F}(a f + b g)(\alpha) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \bigl(a f(x) + b g(x)\bigr) e^{-i \alpha x} \dx \\
+                                   &= a \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i \alpha x} \dx + b \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} g(x) e^{-i \alpha x} \dx \\
+                                   &= a \hat{f}(\alpha) + b \hat{g}(\alpha). \qedhere
+\end{align*}
+\end{demonstration}
+
+\subsection{Fourier Transform of the Convolution Product}
+
+\begin{definition}{Convolution Product}{convolution}
+Let $f, g \in L^1(\R)$ be piecewise continuous. The \emph{convolution} of $f$ and $g$ is the function $f * g : \R \to \R$ defined by
+\[
+    (f * g)(x) = \int_{-\infty}^{\infty} f(x - t) g(t) \dt, \qquad x \in \R.
+\]
+\end{definition}
+
+\begin{proposition}{Commutativity and Fourier Transform of a Convolution}{ft_convolution}
+Let $f, g \in L^1(\R)$ be piecewise continuous.
+\begin{enumerate}
+    \item \textbf{Symmetry (Commutativity):} $g * f = f * g$, i.e.,
+    \[
+        (g * f)(x) = (f * g)(x) \qquad \forall x \in \R.
+    \]
+    \item \textbf{Convolution Theorem:} The Fourier transform turns convolution in physical space into pointwise multiplication in frequency space:
+    \[
+        \mathscr{F}(f * g) = \sqrt{2\pi}\,\mathscr{F}(f) \cdot \mathscr{F}(g) = \sqrt{2\pi}\,\hat{f} \cdot \hat{g}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+\begin{demonstration}
+\textbf{1. Symmetry:} Performing the change of variables $y = x - t$ (so $t = x - y$ and $\dt = -\dy$; as $t$ goes from $-\infty$ to $+\infty$, $y$ goes from $+\infty$ to $-\infty$):
+\begin{align*}
+    (g * f)(x) &= \int_{-\infty}^{\infty} g(x - t) f(t) \dt \\
+               &= -\int_{\infty}^{-\infty} g(y) f(x - y) \dy \\
+               &= \int_{-\infty}^{\infty} f(x - y) g(y) \dy = (f * g)(x).
+\end{align*}
+
+\medskip
+\noindent\textbf{2. Convolution Theorem:} For any $\alpha \in \R$, expanding the definition of $\mathscr{F}(f * g)(\alpha)$ and interchanging the order of integration (justified by Fubini's Theorem since $f, g \in L^1(\R)$):
+\begin{align*}
+    \mathscr{F}(f * g)(\alpha) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} (f * g)(x) e^{-i \alpha x} \dx \\
+                               &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(x - t) g(t) \dt \right) e^{-i \alpha x} \dx \\
+                               &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(x - t) e^{-i \alpha x} \dx \right) g(t) \dt.
+\end{align*}
+In the inner integral, substitute $y = x - t$, so $x = y + t$ and $\dx = \dy$:
+\begin{align*}
+    \mathscr{F}(f * g)(\alpha) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \left( \int_{-\infty}^{\infty} f(y) e^{-i \alpha (y + t)} \dy \right) g(t) \dt \\
+                               &= \frac{1}{\sqrt{2\pi}} \left( \int_{-\infty}^{\infty} f(y) e^{-i \alpha y} \dy \right) \left( \int_{-\infty}^{\infty} g(t) e^{-i \alpha t} \dt \right) \\
+                               &= \sqrt{2\pi} \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(y) e^{-i \alpha y} \dy \right) \left( \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} g(t) e^{-i \alpha t} \dt \right) \\
+                               &= \sqrt{2\pi}\,\hat{f}(\alpha)\,\hat{g}(\alpha). \qedhere
+\end{align*}
+\end{demonstration}
