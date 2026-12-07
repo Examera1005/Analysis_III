@@ -1,0 +1,555 @@
+\chapter{Week 12 -- Fourier Methods for ODEs and the Heat Equation}
+
+% ==============================================================================
+\section{Sturm--Liouville Eigenvalue Problems}
+% ==============================================================================
+
+We complete the spectral analysis of the one-dimensional Dirichlet Sturm--Liouville problem on $(0, L)$ ($L > 0$) for $\lambda \in \R$:
+\begin{equation}
+\begin{cases}
+u''(t) + \lambda u(t) = 0, & \forall t \in (0, L), \\
+u(0) = u(L) = 0.
+\end{cases}
+\end{equation}
+Recall that for $\lambda = 0$ (Case 1), $u(t) = u_1 t + u_0$, and the boundary conditions $u(0) = u(L) = 0$ force $u_0 = u_1 = 0$, yielding only the trivial solution $u \equiv 0$.
+
+\subsection{Dirichlet Boundary Conditions: Remaining Cases}
+
+\begin{itemize}
+    \item \textbf{Case 2: $\lambda < 0$.} We seek exponential solutions of the form $u(t) = e^{at}$ with $a \in \R$:
+    \[
+        u''(t) + \lambda u(t) = 0 \iff a^2 e^{at} + \lambda e^{at} = 0 \iff (a^2 + \lambda)e^{at} = 0.
+    \]
+    Since $e^{at} \neq 0$, we obtain $a^2 = -\lambda > 0$, hence $a = \pm\sqrt{-\lambda} \in \R$. This yields two linearly independent solutions $u_+(t) = e^{\sqrt{-\lambda}t}$ and $u_-(t) = e^{-\sqrt{-\lambda}t}$, so the general solution is
+    \[
+        u(t) = A e^{\sqrt{-\lambda}t} + B e^{-\sqrt{-\lambda}t}, \qquad A, B \in \R.
+    \]
+    Imposing the Dirichlet boundary conditions $u(0) = u(L) = 0$:
+    \[
+        0 = u(0) = A + B \iff B = -A,
+    \]
+    \[
+        0 = u(L) = A e^{\sqrt{-\lambda}L} - A e^{-\sqrt{-\lambda}L} \implies A e^{\sqrt{-\lambda}L} = A e^{-\sqrt{-\lambda}L}.
+    \]
+    Thus either $A = 0 \implies u(t) \equiv 0$, or $e^{2\sqrt{-\lambda}L} = 1$. Since $2\sqrt{-\lambda}L \in \R$, $e^{2\sqrt{-\lambda}L} = 1 \iff 2\sqrt{-\lambda}L = 0$, a contradiction because $\lambda < 0$ and $L > 0$. Therefore, no non-trivial solutions exist for $\lambda < 0$.
+
+    \item \textbf{Case 3: $\lambda > 0$.} Trying $u(t) = e^{at}$ with $a \in \C$, we obtain
+    \[
+        (a^2 + \lambda)e^{at} = 0 \iff a^2 = -\lambda \iff a = \pm i\sqrt{\lambda}.
+    \]
+    Using Euler's formulas, the general real-valued solution is
+    \begin{align*}
+        u(t) &= A e^{i\sqrt{\lambda}t} + B e^{-i\sqrt{\lambda}t} \\
+             &= (A+B)\left(\frac{e^{i\sqrt{\lambda}t} + e^{-i\sqrt{\lambda}t}}{2}\right) + i(A-B)\left(\frac{e^{i\sqrt{\lambda}t} - e^{-i\sqrt{\lambda}t}}{2i}\right) \\
+             &= C \cos(\sqrt{\lambda}t) + D \sin(\sqrt{\lambda}t),
+    \end{align*}
+    where $C = A+B$ and $D = i(A-B)$. Applying $u(0) = u(L) = 0$ gives
+    \[
+        0 = u(0) = C \cos(0) + D \sin(0) = C \implies C = 0,
+    \]
+    \[
+        0 = u(L) = D \sin(\sqrt{\lambda}L).
+    \]
+    Either $D = 0 \implies u(t) \equiv 0$, or $\sin(\sqrt{\lambda}L) = 0$. The latter holds if and only if $\sqrt{\lambda}L = \pi n$ for some $n \in \Z \setminus \{0\}$. Since $\lambda > 0$ and $L > 0$, we restrict to $n \in \N \setminus \{0\}$ ($n \ge 1$).
+\end{itemize}
+
+Consequently, the only eigenvalues $\lambda \in \R$ leading to non-trivial Dirichlet eigenfunctions are
+\[
+    \lambda_n = \left(\frac{\pi n}{L}\right)^2, \qquad u_n(t) = D \sin\left(\frac{\pi n}{L}t\right), \qquad n \in \N \setminus \{0\}, \; D \in \R \setminus \{0\}.
+\]
+
+\subsection{Changing Boundary Conditions: Neumann Problem}
+
+\begin{exemple}[Neumann Sturm--Liouville Problem]
+For $\lambda \in \R$, solve the boundary value problem
+\[
+\begin{cases}
+u''(t) + \lambda u(t) = 0, & \forall t \in (0, L), \\
+u'(0) = u'(L) = 0.
+\end{cases}
+\]
+\begin{itemize}
+    \item \textbf{Case 1: $\lambda = 0$.} We have $u''(t) = 0 \implies u(t) = u_1 t + u_0$, so $u'(t) = u_1$. Imposing $u'(0) = u'(L) = 0$ gives $u_1 = 0$, leaving $u(t) = u_0 \in \R$. Thus $\lambda_0 = 0$ is an eigenvalue with constant eigenfunctions.
+
+    \item \textbf{Case 2: $\lambda < 0$.} As before, $u(t) = A e^{\sqrt{-\lambda}t} + B e^{-\sqrt{-\lambda}t}$, so
+    \[
+        u'(t) = \sqrt{-\lambda}\left(A e^{\sqrt{-\lambda}t} - B e^{-\sqrt{-\lambda}t}\right).
+    \]
+    Imposing $u'(0) = u'(L) = 0$ yields
+    \[
+        0 = u'(0) \iff A - B = 0 \iff A = B,
+    \]
+    \[
+        0 = u'(L) = \sqrt{-\lambda}A\left(e^{\sqrt{-\lambda}L} - e^{-\sqrt{-\lambda}L}\right).
+    \]
+    Hence either $A = 0 \implies u \equiv 0$, or $e^{2\sqrt{-\lambda}L} = 1 \iff 2\sqrt{-\lambda}L = 0$, a contradiction.
+
+    \item \textbf{Case 3: $\lambda > 0$.} Differentiating $u(t) = C\cos(\sqrt{\lambda}t) + D\sin(\sqrt{\lambda}t)$ gives
+    \[
+        u'(t) = -\sqrt{\lambda}C\sin(\sqrt{\lambda}t) + \sqrt{\lambda}D\cos(\sqrt{\lambda}t).
+    \]
+    From $u'(0) = u'(L) = 0$, we obtain
+    \[
+        0 = u'(0) = \sqrt{\lambda}D \implies D = 0, \qquad 0 = u'(L) = -\sqrt{\lambda}C\sin(\sqrt{\lambda}L).
+    \]
+    For a non-trivial solution ($C \neq 0$), we require $\sin(\sqrt{\lambda}L) = 0 \iff \lambda = \left(\frac{\pi n}{L}\right)^2$ ($n \ge 1$).
+\end{itemize}
+Combining Cases 1 and 3, the Neumann eigenvalues and eigenfunctions are
+\[
+    \lambda_n = \left(\frac{\pi n}{L}\right)^2, \qquad u_n(t) = C \cos\left(\frac{\pi n}{L}t\right), \qquad n \in \N \quad (n \ge 0).
+\]
+\end{exemple}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05]
+    % Left panel: Dirichlet modes
+    \begin{scope}[shift={(0,0)}]
+        \draw[->, thick, paletteDark] (-0.3,0) -- (4.5,0) node[right] {$t$};
+        \draw[->, thick, paletteDark] (0,-1.35) -- (0,1.45) node[above] {$u_n(t)$};
+        \draw[dashed, rkSlate!70] (4,-1.25) -- (4,1.25);
+        \node[below] at (0,-0.05) {$0$};
+        \node[below right] at (4,-0.05) {$L$};
+
+        \draw[defCyan, very thick, domain=0:4, samples=100] plot (\x, {sin(deg(pi*\x/4))});
+        \draw[thmGold, very thick, domain=0:4, samples=100] plot (\x, {sin(deg(2*pi*\x/4))});
+        \draw[propViolet, very thick, dashed, domain=0:4, samples=120] plot (\x, {sin(deg(3*pi*\x/4))});
+
+        \node[font=\small\sffamily\bfseries, paletteDark] at (3, 1.75) {Dirichlet: $u(0)=u(L)=0$};
+        \node[font=\footnotesize, defCyan, right] at (4.1, 0.85) {$n=1$};
+        \node[font=\footnotesize, thmGold, right] at (4.1, 0.35) {$n=2$};
+        \node[font=\footnotesize, propViolet, right] at (4.1, -0.15) {$n=3$};
+    \end{scope}
+
+    % Right panel: Neumann modes
+    \begin{scope}[shift={(6.8,0)}]
+        \draw[->, thick, paletteDark] (-0.3,0) -- (4.5,0) node[right] {$t$};
+        \draw[->, thick, paletteDark] (0,-1.35) -- (0,1.45) node[above] {$u_n(t)$};
+        \draw[dashed, rkSlate!70] (4,-1.25) -- (4,1.25);
+        \node[below] at (0,-0.05) {$0$};
+        \node[below right] at (4,-0.05) {$L$};
+
+        \draw[exForest, very thick, domain=0:4, samples=50] plot (\x, {1.0});
+        \draw[defCyan, very thick, domain=0:4, samples=100] plot (\x, {cos(deg(pi*\x/4))});
+        \draw[thmGold, very thick, domain=0:4, samples=100] plot (\x, {cos(deg(2*pi*\x/4))});
+
+        \node[font=\small\sffamily\bfseries, paletteDark] at (3, 1.75) {Neumann: $u'(0)=u'(L)=0$};
+        \node[font=\footnotesize, exForest, right] at (4.1, 1.0) {$n=0$};
+        \node[font=\footnotesize, defCyan, right] at (4.1, -0.95) {$n=1$};
+        \node[font=\footnotesize, thmGold, right] at (4.1, 0.45) {$n=2$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Comparison of the lowest eigenmodes for Dirichlet and Neumann boundary conditions on $[0, L]$.}
+\end{figure}
+
+% ==============================================================================
+\section{Applications of Fourier Series to ODEs}
+% ==============================================================================
+
+We can use Fourier series to study differential and functional equations whose solutions $u(t)$ are periodic, i.e., $u(t+T) = u(t)$ for all $t \in \R$ and some period $T > 0$.
+
+\subsection{Physical Motivation: Steady-State Heat Equation on a Circular Wire}
+
+Consider a thin circular wire of radius $R > 0$ parameterized by the polar angle $\theta \in [0, 2\pi]$ via $(x, y) = (R\cos\theta, R\sin\theta)$, where $u(\theta)$ denotes the equilibrium temperature at angle $\theta$ subject to an external heat source $f(x, y)$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1]
+    % Axes
+    \draw[->, thick, rkSlate] (-2.6,0) -- (2.8,0) node[right] {$x$};
+    \draw[->, thick, rkSlate] (0,-2.5) -- (0,2.7) node[above] {$y$};
+
+    % Circular wire
+    \draw[paletteDark, line width=2pt] (0,0) circle (2cm);
+    \draw[defCyan!60, line width=5pt, opacity=0.3] (0,0) circle (2cm);
+
+    % Radius and angle
+    \coordinate (P) at (40:2cm);
+    \draw[->, very thick, paletteRed] (0,0) -- (P) node[midway, above left, font=\small] {$R$};
+    \draw[->, thick, thmGold] (0.75,0) arc (0:40:0.75cm);
+    \node[thmGold!90!black, font=\small] at (20:1.05cm) {$\theta$};
+
+    % Point label
+    \fill[paletteRed] (P) circle (2.2pt);
+    \node[above right, font=\small, paletteDark] at (P) {$(x, y) = (R\cos\theta, R\sin\theta)$};
+
+    % Annotations
+    \node[align=left, font=\small] at (8.5, 0.8) {
+        $u(\theta) = \text{temperature at angle }\theta$ \\[4pt]
+        $\dfrac{\dd^2 u}{\dd \theta^2} = R^2 f(R\cos\theta, R\sin\theta)$ \\[6pt]
+        $\begin{cases} u(0) = u(2\pi), \\ u'(0) = u'(2\pi). \end{cases}$
+    };
+\end{tikzpicture}
+\caption{Circular wire of radius $R$ parameterized by angle $\theta$, naturally enforcing $2\pi$-periodic boundary conditions.}
+\end{figure}
+
+\subsection{Worked Examples}
+
+\begin{exemple}[Forced Second-Order Periodic ODE]
+Let $f: \R \to \R$ be a $2\pi$-periodic function with $f \in C^1(\R)$, and fix $\lambda \in \R$ with $\lambda \neq n^2$ for all $n \in \N$. Find a solution $u: [0, 2\pi] \to \R$ to
+\[
+\begin{cases}
+u''(x) + \lambda u(x) = f(x), & \forall x \in (0, 2\pi), \\
+u(0) = u(2\pi), \\
+u'(0) = u'(2\pi).
+\end{cases}
+\]
+The boundary conditions suggest searching for a $2\pi$-periodic function $u: \R \to \R$. Assuming $u \in C^2(\R)$ so that term-by-term differentiation is justified, Dirichlet's theorem gives the uniformly convergent Fourier expansions
+\[
+    u(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl[a_n \cos(nx) + b_n \sin(nx)\bigr], \qquad
+    f(x) = \frac{\alpha_0}{2} + \sum_{n=1}^{\infty} \bigl[\alpha_n \cos(nx) + \beta_n \sin(nx)\bigr],
+\]
+where $\alpha_n, \beta_n$ are known and $a_n, b_n$ are to be determined. Differentiating twice gives
+\begin{align*}
+    u'(x)  &= \sum_{n=1}^{\infty} \bigl[-a_n n \sin(nx) + b_n n \cos(nx)\bigr], \\
+    u''(x) &= \sum_{n=1}^{\infty} \bigl[-a_n n^2 \cos(nx) - b_n n^2 \sin(nx)\bigr].
+\end{align*}
+Substituting into $u''(x) + \lambda u(x) = f(x)$ yields
+\[
+    \lambda\frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl[(\lambda - n^2)a_n \cos(nx) + (\lambda - n^2)b_n \sin(nx)\bigr]
+    = \frac{\alpha_0}{2} + \sum_{n=1}^{\infty} \bigl[\alpha_n \cos(nx) + \beta_n \sin(nx)\bigr].
+\]
+By uniqueness of Fourier coefficients and the non-resonance condition $\lambda \neq n^2$ ($n \ge 0$), we obtain
+\[
+    \lambda \frac{a_0}{2} = \frac{\alpha_0}{2} \iff a_0 = \frac{\alpha_0}{\lambda}, \qquad
+    a_n = \frac{\alpha_n}{\lambda - n^2}, \qquad
+    b_n = \frac{\beta_n}{\lambda - n^2} \quad (n \ge 1).
+\]
+\textbf{Particular case:} If $f(x) = \cos(x)$ and $\lambda \neq n^2 \; \forall n \in \N$, then $\alpha_1 = 1$, $\alpha_0 = 0$, $\alpha_n = 0$ for $n \ge 2$, and $\beta_n = 0$ for all $n \ge 1$. Thus $a_1 = \frac{1}{\lambda - 1}$ with all other coefficients vanishing, giving
+\[
+    u(x) = \frac{1}{\lambda - 1}\cos(x).
+\]
+\end{exemple}
+
+\begin{exemple}[Periodic Delay Functional Equation]
+Let $\lambda \in \R$ with $\lambda \neq \pm 1$, and let $f: \R \to \R$ be $2\pi$-periodic with $f \in C^1(\R)$. Find $u: [0, 2\pi] \to \R$ such that
+\[
+\begin{cases}
+u(x) + \lambda u(x - \pi) = f(x), & \forall x \in (0, 2\pi), \\
+u(0) = u(2\pi).
+\end{cases}
+\]
+We seek a $2\pi$-periodic solution $u \in C^1(\R)$ with Fourier series
+\[
+    u(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl[a_n \cos(nx) + b_n \sin(nx)\bigr], \qquad \forall x \in \R.
+\]
+Shifting the argument by $-\pi$ gives
+\[
+    u(x - \pi) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl[a_n \cos(nx - n\pi) + b_n \sin(nx - n\pi)\bigr].
+\]
+Using the angle-addition identities $\cos(a+b) = \cos a \cos b - \sin a \sin b$ and $\sin(a+b) = \sin a \cos b + \cos a \sin b$ together with $\cos(-n\pi) = (-1)^n$ and $\sin(-n\pi) = 0$:
+\begin{align*}
+    \cos(nx - n\pi) &= \cos(nx)\cos(-n\pi) - \sin(nx)\sin(-n\pi) = (-1)^n \cos(nx), \\
+    \sin(nx - n\pi) &= \sin(nx)\cos(-n\pi) + \cos(nx)\sin(-n\pi) = (-1)^n \sin(nx).
+\end{align*}
+Hence
+\[
+    u(x - \pi) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \bigl[(-1)^n a_n \cos(nx) + (-1)^n b_n \sin(nx)\bigr].
+\]
+Substituting into $u(x) + \lambda u(x - \pi) = f(x)$, we obtain
+\[
+    (1+\lambda)\frac{a_0}{2} + \sum_{n=1}^{\infty} \Bigl[\bigl(1 + \lambda(-1)^n\bigr)a_n \cos(nx) + \bigl(1 + \lambda(-1)^n\bigr)b_n \sin(nx)\Bigr]
+    = \frac{\alpha_0}{2} + \sum_{n=1}^{\infty} \bigl[\alpha_n \cos(nx) + \beta_n \sin(nx)\bigr].
+\]
+Since $\lambda \neq \pm 1$, we have $1 + \lambda(-1)^n \neq 0$ for all $n \ge 0$, so matching coefficients gives
+\[
+    a_0 = \frac{\alpha_0}{1 + \lambda}, \qquad
+    a_n = \frac{\alpha_n}{1 + \lambda(-1)^n}, \qquad
+    b_n = \frac{\beta_n}{1 + \lambda(-1)^n}.
+\]
+\textbf{Particular case:} If $f(x) = \cos(x) + 3\sin(2x) + 4\cos(5x)$, then $\alpha_1 = 1$, $\beta_2 = 3$, $\alpha_5 = 4$ (and all other $\alpha_n, \beta_n = 0$). Therefore,
+\[
+    u(x) = \frac{\cos(x)}{1 - \lambda} + \frac{3\sin(2x)}{1 + \lambda} + \frac{4\cos(5x)}{1 - \lambda}.
+\]
+\end{exemple}
+
+\begin{remarque}[Verification Note on Example 3]
+In the handwritten notes, the middle term $3\sin(2x)$ of $f(x)$ was inadvertently rewritten as $3\cos(2x)$ in the final expression for $u(x)$ despite $\beta_2 = 3$ being identified correctly; this has been corrected to $\frac{3\sin(2x)}{1+\lambda}$ above.
+\end{remarque}
+
+% ==============================================================================
+\section{Applications of the Fourier Transform to ODEs}
+% ==============================================================================
+
+Recall the symmetric convention for the Fourier transform of $f \in L^1(\R)$:
+\[
+    \mathcal{F}(f)(\alpha) = \hat{f}(\alpha) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} f(x) e^{-i\alpha x} \dx,
+\]
+along with its key operational properties:
+\begin{itemize}
+    \item \textbf{Linearity:} $\mathcal{F}(af + bg) = a\hat{f} + b\hat{g}$ for $a, b \in \C$.
+    \item \textbf{Differentiation:} $\mathcal{F}(f^{(k)})(\alpha) = (i\alpha)^k \hat{f}(\alpha)$ (for sufficiently smooth, decaying $f$).
+    \item \textbf{Convolution:} $\mathcal{F}(f * g)(\alpha) = \sqrt{2\pi}\,\hat{f}(\alpha)\hat{g}(\alpha)$, where $(f * g)(x) = \int_{-\infty}^{\infty} f(x - t)g(t)\dt$.
+    \item \textbf{Frequency differentiation:} If $h(x) = x^k f(x)$, then $\hat{h}(\alpha) = i^k \dfrac{\dd^k \hat{f}}{\dd\alpha^k}(\alpha) = i^k (\hat{f})^{(k)}(\alpha)$.
+\end{itemize}
+
+\begin{exemple}[Second-Order ODE on $\R$ with Exponential Forcing]
+Find a solution $u: \R \to \R$ to
+\[
+    u''(x) - u(x) = e^{-\abs{x}}.
+\]
+Let $f(x) = e^{-\abs{x}}$. Since $\int_{-\infty}^{\infty} e^{-\abs{x}}\dx = 2 < \infty$, $f \in L^1(\R)$, so we apply the Fourier transform to both sides:
+\[
+    \mathcal{F}(u'' - u)(\alpha) = \hat{f}(\alpha) \iff \bigl((i\alpha)^2 - 1\bigr)\hat{u}(\alpha) = \hat{f}(\alpha) \iff -(\alpha^2 + 1)\hat{u}(\alpha) = \hat{f}(\alpha).
+\]
+From the Fourier transform table, $\hat{f}(\alpha) = \sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + 1}$. Hence
+\[
+    \hat{u}(\alpha) = -\sqrt{\frac{2}{\pi}}\frac{1}{(\alpha^2 + 1)^2}
+    = -\frac{1}{2}\sqrt{2\pi}\,\hat{f}(\alpha)\cdot\hat{f}(\alpha)
+    = -\frac{1}{2}\mathcal{F}(f * f)(\alpha).
+\]
+By injectivity of the Fourier transform on $L^1(\R)$, we recover
+\[
+    u(x) = -\frac{1}{2}(f * f)(x) = -\frac{1}{2}\int_{-\infty}^{\infty} e^{-\abs{x - t}} e^{-\abs{t}} \dt.
+\]
+Evaluating the convolution integral explicitly (by splitting at $t = 0$ and $t = x$) yields
+\[
+    u(x) = -\frac{1}{2} e^{-\abs{x}}\bigl(\abs{x} + 1\bigr), \qquad \forall x \in \R.
+\]
+\end{exemple}
+
+\begin{remarque}[Verification of the Prefactor in Example 4]
+In the board notes, the prefactor $-\frac{1}{2}$ was omitted on the final line. Direct differentiation for $x > 0$ confirms that $u(x) = -\frac{1}{2}(x+1)e^{-x}$ satisfies $u'(x) = \frac{1}{2}x e^{-x}$ and $u''(x) = \frac{1}{2}(1-x)e^{-x}$, so $u''(x) - u(x) = e^{-x}$, verifying that the $-\frac{1}{2}$ factor is essential.
+\end{remarque}
+
+\begin{exemple}[Fredholm Convolution Integral Equation]
+Solve for $u \in L^1(\R)$:
+\[
+    9u(x) + 8\int_{-\infty}^{\infty} u(t) e^{-\abs{x - t}} \dt = e^{-\abs{x}}.
+\]
+Denoting $f(x) = e^{-\abs{x}}$, we have $\hat{f}(\alpha) = \sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + 1}$, and the equation reads
+\[
+    9u + 8(u * f) = f.
+\]
+Applying $\mathcal{F}$ to both sides gives
+\[
+    9\hat{u} + 8\sqrt{2\pi}\,\hat{u}\cdot\hat{f} = \hat{f} \iff \hat{u}(\alpha) = \frac{\hat{f}(\alpha)}{9 + 8\sqrt{2\pi}\,\hat{f}(\alpha)}.
+\]
+Substituting $\hat{f}(\alpha)$:
+\begin{align*}
+    \hat{u}(\alpha) &= \frac{\sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + 1}}{9 + 8\sqrt{2\pi}\sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + 1}}
+    = \sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + 1} \cdot \frac{1}{9 + \frac{16}{\alpha^2 + 1}} \\
+    &= \sqrt{\frac{2}{\pi}}\frac{1}{9(\alpha^2 + 1) + 16}
+    = \sqrt{\frac{2}{\pi}}\frac{1}{9\alpha^2 + 25}
+    = \frac{1}{9}\sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + \left(\frac{5}{3}\right)^2}.
+\end{align*}
+Recall from the Fourier transform table that for $g(y) = \frac{e^{-\abs{wy}}}{\abs{w}}$ ($w \neq 0$), $\hat{g}(\alpha) = \sqrt{\frac{2}{\pi}}\frac{1}{\alpha^2 + w^2}$. Matching $w = \frac{5}{3}$ gives $\hat{u}(\alpha) = \frac{1}{9}\hat{g}(\alpha)$, and therefore
+\[
+    u(x) = \frac{1}{9}g(x) = \frac{1}{9}\frac{e^{-\abs{\frac{5x}{3}}}}{\abs{\frac{5}{3}}} = \frac{e^{-\frac{5}{3}\abs{x}}}{15}.
+\]
+\end{exemple}
+
+% ==============================================================================
+\section{Incompatibility of Fourier Series and Fourier Transform Methods}
+% ==============================================================================
+
+\begin{proposition}{No Non-Trivial Continuous Periodic $L^1(\R)$ Function}{incomp}
+Let $u: \R \to \R$ be continuous. Suppose that:
+\begin{enumerate}
+    \item $u$ is $T$-periodic for some $T > 0$ (as required for classical Fourier series), and
+    \item $\int_{-\infty}^{\infty} \abs{u(x)}\dx < \infty$, i.e., $u \in L^1(\R)$ (as required for the classical Fourier transform).
+\end{enumerate}
+Then $u(x) = 0$ for all $x \in \R$.
+\end{proposition}
+
+\begin{demonstration}
+Decomposing $\R$ into disjoint intervals of length $T$ and applying the change of variables $x = y + nT$ ($\dx = \dy$) together with $T$-periodicity $\abs{u(y + nT)} = \abs{u(y)}$, we have
+\[
+    \infty > \int_{-\infty}^{\infty} \abs{u(x)}\dx
+    = \sum_{n=-\infty}^{\infty} \int_{nT}^{(n+1)T} \abs{u(x)}\dx
+    = \sum_{n=-\infty}^{\infty} \int_{0}^{T} \abs{u(y + nT)}\dy
+    = \sum_{n=-\infty}^{\infty} \int_{0}^{T} \abs{u(y)}\dy.
+\]
+Let $I = \int_{0}^{T} \abs{u(y)}\dy \ge 0$. The series $\sum_{n=-\infty}^{\infty} I$ can converge only if $I = 0$. Since $y \mapsto \abs{u(y)}$ is continuous and non-negative on $[0, T]$, $\int_{0}^{T} \abs{u(y)}\dy = 0$ implies $\abs{u(y)} = 0$ for all $y \in [0, T]$. By $T$-periodicity, $u(x) = 0$ for all $x \in \R$.
+\end{demonstration}
+
+% ==============================================================================
+\section{Partial Differential Equations: The Heat Equation}
+% ==============================================================================
+
+\subsection{Heat Equation for a Bar of Finite Length}
+
+Let $a > 0$, $L > 0$, and let $f: [0, L] \to \R$ satisfy $f \in C^1([0, L])$ with $f(0) = f(L) = 0$. We seek a function $u: [0, L] \times [0, \infty) \to \R$, $(x, t) \mapsto u(x, t)$, solving the initial-boundary value problem
+\begin{equation}\label{eq:heat_finite}
+\begin{cases}
+\pdv{u}{t}(x, t) = a^2 \pdv[2]{u}{x}(x, t), & \forall x \in (0, L) \text{ and } t > 0, \\[6pt]
+u(0, t) = u(L, t) = 0, & \forall t > 0 \quad (\text{Dirichlet boundary conditions}), \\[4pt]
+u(x, 0) = f(x), & \forall x \in [0, L] \quad (\text{initial condition}).
+\end{cases}
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.1]
+    % Domain shading
+    \fill[defCyan!7] (0,0) rectangle (4.5, 3.2);
+
+    % Axes
+    \draw[->, thick, paletteDark] (-0.5,0) -- (5.3,0) node[right] {$x$};
+    \draw[->, thick, paletteDark] (0,-0.4) -- (0,3.6) node[above] {$t$};
+
+    % Boundaries
+    \draw[paletteRed, line width=1.8pt] (0,0) -- (0,3.2);
+    \draw[paletteRed, line width=1.8pt] (4.5,0) -- (4.5,3.2);
+    \draw[exForest, line width=1.8pt] (0,0) -- (4.5,0);
+
+    % Ticks
+    \node[below left, font=\small] at (0,0) {$0$};
+    \node[below, font=\small] at (4.5,0) {$L$};
+
+    % Labels
+    \node[paletteRed, left, font=\small] at (-0.1, 1.7) {$u(0,t) = 0$};
+    \node[paletteRed, right, font=\small] at (4.6, 1.7) {$u(L,t) = 0$};
+    \node[exForest!90!black, below, font=\small] at (2.25, -0.25) {$u(x,0) = f(x)$};
+    \node[paletteDark, font=\normalsize] at (2.25, 1.75) {$\pdv{u}{t} = a^2 \pdv[2]{u}{x}$};
+\end{tikzpicture}
+\caption{Space-time strip $[0, L] \times [0, \infty)$ illustrating the PDE, initial profile, and Dirichlet boundary conditions.}
+\end{figure}
+
+\paragraph{Step 1: Separation of Variables.}
+We search for non-trivial product solutions of the form
+\[
+    u(x, t) = v(x)w(t).
+\]
+Substituting this ansatz into the PDE and boundary conditions (with $w(t) \not\equiv 0$) yields
+\[
+\begin{cases}
+v(x)w'(t) = a^2 v''(x)w(t), \\
+v(0)w(t) = v(L)w(t) = 0
+\end{cases}
+\iff
+\begin{cases}
+\dfrac{v''(x)}{v(x)} = \dfrac{1}{a^2}\dfrac{w'(t)}{w(t)}, & \forall x \in (0, L), \; t > 0, \\[8pt]
+v(0) = v(L) = 0.
+\end{cases}
+\]
+Because the left-hand side depends exclusively on $x$ and the right-hand side exclusively on $t$, both sides must equal a separation constant $-\lambda \in \R$:
+\[
+    \frac{v''(x)}{v(x)} = -\lambda = \frac{1}{a^2}\frac{w'(t)}{w(t)}.
+\]
+
+\paragraph{Step 2: Solving the Spatial and Temporal ODEs.}
+The spatial factor $v(x)$ solves the Dirichlet Sturm--Liouville problem
+\[
+\begin{cases}
+v''(x) + \lambda v(x) = 0, \\
+v(0) = v(L) = 0.
+\end{cases}
+\]
+From Section 1, non-trivial solutions exist only for $\lambda = \lambda_n = \left(\frac{\pi n}{L}\right)^2$ with $n \in \N \setminus \{0\}$ ($n \ge 1$), corresponding to
+\[
+    v_n(x) = \sin\left(\frac{\pi n}{L}x\right).
+\]
+For each $n \ge 1$, the temporal equation becomes
+\[
+    \frac{1}{a^2}\frac{w'(t)}{w(t)} = -\left(\frac{\pi n}{L}\right)^2 \iff w'(t) = -\left(\frac{a\pi n}{L}\right)^2 w(t),
+\]
+whose general solution is
+\[
+    w_n(t) = \alpha_n e^{-\left(\frac{a\pi n}{L}\right)^2 t}, \qquad \alpha_n \in \R.
+\]
+Hence, for every $n \ge 1$, the mode $u_n(x, t) = v_n(x)w_n(t) = \alpha_n \sin\left(\frac{\pi n}{L}x\right) e^{-\left(\frac{a\pi n}{L}\right)^2 t}$ solves the linear homogeneous PDE and boundary conditions.
+
+\paragraph{Step 3: Superposition and Initial Condition.}
+Taking a linear superposition over all modes $n \ge 1$:
+\[
+    u(x, t) = \sum_{n=1}^{\infty} \alpha_n \sin\left(\frac{\pi n}{L}x\right) e^{-\left(\frac{a\pi n}{L}\right)^2 t}.
+\]
+Imposing the initial condition $u(x, 0) = f(x)$ for all $x \in [0, L]$ gives
+\[
+    f(x) = u(x, 0) = \sum_{n=1}^{\infty} \alpha_n \sin\left(\frac{\pi n}{L}x\right).
+\]
+This identifies $\alpha_n$ as the Fourier sine coefficients of $f$ on $[0, L]$:
+\[
+    \alpha_n = \frac{2}{L} \int_{0}^{L} f(x) \sin\left(\frac{\pi n}{L}x\right) \dx, \qquad n \ge 1.
+\]
+
+\begin{exemple}[Finite Bar with Two Sine Modes]
+Suppose $f(x) = 2\sin\left(\frac{\pi x}{L}\right) - \sin\left(\frac{3\pi x}{L}\right)$. By orthogonality of the sine basis, $\alpha_1 = 2$, $\alpha_3 = -1$, and $\alpha_n = 0$ for all $n \notin \{1, 3\}$. Thus the exact solution is
+\[
+    u(x, t) = 2\sin\left(\frac{\pi x}{L}\right) e^{-\left(\frac{a\pi}{L}\right)^2 t} - \sin\left(\frac{3\pi x}{L}\right) e^{-\left(\frac{3a\pi}{L}\right)^2 t}.
+\]
+\end{exemple}
+
+\subsection{Heat Equation for an Infinite Bar}
+
+Let $a > 0$ and let $f: \R \to \R$ satisfy $f \in C^1(\R)$ with $\int_{-\infty}^{\infty} \abs{f(x)}\dx < \infty$ and $\int_{-\infty}^{\infty} \abs{\hat{f}(\alpha)}\dd\alpha < \infty$. We seek a solution $u: \R \times [0, \infty) \to \R$ of the Cauchy problem
+\begin{equation}\label{eq:heat_infinite}
+\begin{cases}
+\pdv{u}{t}(x, t) = a^2 \pdv[2]{u}{x}(x, t), & \forall x \in \R \text{ and } t > 0, \\[6pt]
+u(x, 0) = f(x), & \forall x \in \R.
+\end{cases}
+\end{equation}
+
+\paragraph{Step 1: Spatial Fourier Transform.}
+Define the partial Fourier transform of $u(x, t)$ with respect to the spatial variable $x$:
+\[
+    \mathcal{F}(u)(\alpha, t) = \hat{u}(\alpha, t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} u(y, t) e^{-i\alpha y} \dy.
+\]
+Differentiating under the integral sign in $t$ and using the derivative rule in $x$:
+\begin{align*}
+    \mathcal{F}\left(\pdv{u}{t}\right)(\alpha, t) &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \pdv{u}{t}(y, t) e^{-i\alpha y} \dy = \pdv{}{t}\left(\frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} u(y, t) e^{-i\alpha y} \dy\right) = \pdv{\hat{u}}{t}(\alpha, t), \\
+    \mathcal{F}\left(\pdv[2]{u}{x}\right)(\alpha, t) &= (i\alpha)^2 \mathcal{F}(u)(\alpha, t) = -\alpha^2 \hat{u}(\alpha, t).
+\end{align*}
+Fourier transforming \eqref{eq:heat_infinite} therefore reduces the PDE to a family of first-order ODEs in $t$ parameterized by $\alpha \in \R$:
+\[
+    \pdv{\hat{u}}{t}(\alpha, t) = -a^2 \alpha^2 \hat{u}(\alpha, t).
+\]
+
+\paragraph{Step 2: Solving in Frequency Space and Inverting.}
+Fixing $\alpha \in \R$ and setting $Y_\alpha(t) = \hat{u}(\alpha, t)$, we have $Y_\alpha'(t) = -a^2 \alpha^2 Y_\alpha(t)$, so
+\[
+    \hat{u}(\alpha, t) = Y_\alpha(t) = C(\alpha) e^{-(a\alpha)^2 t}.
+\]
+Evaluating at $t = 0$ and using the transformed initial condition $\hat{u}(\alpha, 0) = \hat{f}(\alpha)$ gives $C(\alpha) = \hat{f}(\alpha)$ for all $\alpha \in \R$. Hence
+\[
+    \hat{u}(\alpha, t) = \hat{f}(\alpha) e^{-(a\alpha)^2 t}.
+\]
+Applying the inverse Fourier transform yields the integral representation
+\[
+    u(x, t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \hat{f}(\alpha) e^{-(a\alpha)^2 t} e^{i\alpha x} \dd\alpha.
+\]
+
+\begin{exemple}[Gaussian Initial Temperature Profile]
+Consider $f(x) = e^{-x^2}$. From the Fourier transform table, $\hat{f}(\alpha) = \frac{1}{\sqrt{2}} e^{-\frac{\alpha^2}{4}}$, so
+\[
+    \hat{u}(\alpha, t) = \frac{1}{\sqrt{2}} e^{-\frac{\alpha^2}{4} - (a\alpha)^2 t} = \frac{1}{\sqrt{2}} e^{-\frac{\alpha^2}{4}(1 + 4a^2 t)},
+\]
+and
+\[
+    u(x, t) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} \frac{1}{\sqrt{2}} e^{-\frac{\alpha^2}{4}(1 + 4a^2 t)} e^{i\alpha x} \dd\alpha.
+\]
+Recall from the table that for $g(x) = w e^{-(wx)^2}$ ($w > 0$), $\hat{g}(\alpha) = \frac{1}{\sqrt{2}} e^{-\frac{\alpha^2}{4w^2}}$. Setting
+\[
+    w = \frac{1}{\sqrt{1 + 4a^2 t}} \iff \frac{1}{w^2} = 1 + 4a^2 t,
+\]
+we identify $\hat{u}(\alpha, t) = \hat{g}(\alpha)$. By Fourier inversion ($u(x, t) = g(x)$), we obtain
+\[
+    u(x, t) = \frac{1}{\sqrt{1 + 4a^2 t}} \exp\!\left(-\frac{x^2}{1 + 4a^2 t}\right).
+\]
+\end{exemple}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.15]
+    \draw[->, thick, paletteDark] (-3.8,0) -- (3.8,0) node[right] {$x$};
+    \draw[->, thick, paletteDark] (0,-0.2) -- (0,1.4) node[above] {$u(x,t)$};
+
+    % t = 0: sigma^2 = 1
+    \draw[paletteRed, very thick, domain=-3.5:3.5, samples=140]
+        plot (\x, {exp(-\x*\x)});
+
+    % 4a^2 t = 1: sigma^2 = 2
+    \draw[thmGold, very thick, domain=-3.5:3.5, samples=140]
+        plot (\x, {(1/sqrt(2))*exp(-\x*\x/2)});
+
+    % 4a^2 t = 3: sigma^2 = 4
+    \draw[defCyan, very thick, domain=-3.5:3.5, samples=140]
+        plot (\x, {0.5*exp(-\x*\x/4)});
+
+    \node[font=\footnotesize, paletteRed, right] at (0.65, 0.92) {$t = 0$: $e^{-x^2}$};
+    \node[font=\footnotesize, thmGold!90!black, right] at (1.15, 0.56) {$4a^2 t = 1$};
+    \node[font=\footnotesize, defCyan, right] at (1.85, 0.28) {$4a^2 t = 3$};
+\end{tikzpicture}
+\caption{Diffusive spreading and amplitude decay of the Gaussian profile $u(x, t) = (1 + 4a^2 t)^{-1/2} e^{-x^2/(1 + 4a^2 t)}$ as $t$ increases.}
+\end{figure}
